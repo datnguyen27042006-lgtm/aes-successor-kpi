@@ -111,6 +111,27 @@ button.k:hover{border-color:var(--moss)}
 @media(max-width:760px){.det{grid-template-columns:minmax(0,1fr)}.det dl{grid-template-columns:minmax(0,1fr)}}
 </style>
 <div id="kD" hidden></div>
+<style>
+.top3{margin-top:16px}
+.t3h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline}
+.pod{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:12px;align-items:end}
+.pc{border-radius:16px;padding:16px;display:grid;gap:8px;border:1px solid var(--line);background:var(--card);position:relative}
+.pc.r1{background:var(--forest);border-color:var(--forest);color:#FAF7F2;padding-top:24px}
+.pc.r1 .note,.pc.r1 small{color:var(--sage)}
+.pc.me{outline:3px solid var(--amber);outline-offset:-1px}
+.rk{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-family:"Jost",sans-serif;font-size:18px;background:var(--sand);color:var(--ink)}
+.r1 .rk{background:var(--amber);color:var(--forest)}
+.r2 .rk{background:#C9C2B4;color:var(--ink)}
+.r3 .rk{background:#C98A5E;color:#fff}
+.pc .sc{font-size:clamp(28px,3.2vw,38px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.pc .sc span{font-size:14px;font-weight:400}
+.mb{display:grid;grid-template-columns:8.6em minmax(0,1fr) 2.8em;gap:6px;align-items:center;font-size:12px}
+.mb .bar{height:6px}
+.r1 .mb .bar{background:#1d3a2a}.r1 .mb .bar i{background:var(--amber)}
+.myr{font-size:15px;margin:10px 0 0}
+@media(max-width:760px){.pod{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="panel top3" id="t3M"></div>
 
 <style>
 .g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-top:16px}
@@ -231,6 +252,7 @@ form input,form textarea,form select{border:1.5px solid var(--line);background:v
 </div>
 <div class="kg two" id="sK"></div>
 </div>
+<div class="panel top3" id="t3S"></div>
 
 <div class="g2">
 <div class="panel"><h3>Decision authority ladder</h3>
@@ -437,6 +459,15 @@ if(!c.gOk)L.push({o:'op',hi:1,t:'Investigate guardrail breach',d:'Root-cause fir
 return L;
 };
 
+const LV=[0,50,100];
+const parts=s=>{const kn=myK(s);const p=[['Readiness',LV[s.now]],['Independent tasks',pct(indep(s),s.tasks.length)],['IDP progress',pct(s.idp.filter(x=>x[1]).length,s.idp.length)]];if(kn.length)p.push(['Knowledge verified',pct(kn.filter(a=>a[3]).length,kn.length)]);return p};
+const score=s=>{const p=parts(s);return Math.round(p.reduce((a,b)=>a+b[1],0)/p.length)};
+const ranking=()=>act().map(s=>[s,score(s)]).sort((a,b)=>b[1]-a[1]||b[0].now-a[0].now||a[0].name.localeCompare(b[0].name));
+const podium=(meId)=>{const R=ranking();const top=R.slice(0,3);const order=[1,0,2].filter(i=>top[i]);
+return `<div class="pod">${order.map(i=>{const [s,v]=top[i];return `<div class="pc r${i+1}${s.id===meId?' me':''}"><div style="display:flex;gap:10px;align-items:center"><span class="rk">${i+1}</span><span><b>${esc(s.name)}</b><br><small class="note" style="margin:0">${s.id} · ${esc(pn(S.pos[s.pos]))}</small></span></div><div class="sc">${v}<span> / 100</span></div>${parts(s).map(p=>`<div class="mb"><span>${p[0]}</span><div class="bar"><i style="width:${p[1]}%"></i></div><span class="num">${p[1]}%</span></div>`).join('')}</div>`}).join('')}</div>`};
+const T3NOTE='<p class="note">KPI score = average of readiness (3+ years 0 · 1–2 years 50 · Ready now 100), independent tasks %, IDP progress % and knowledge verified % (when assigned). Former successors are excluded.</p>';
+const renderTop3M=()=>{$('t3M').innerHTML=`<div class="t3h"><h3>Top 3 KPI achievers</h3><span class="note" style="margin:0">Shown to managers and successors · updates as data changes</span></div>${podium()}${T3NOTE}`};
+const renderTop3S=s=>{const R=ranking();const r=R.findIndex(x=>x[0].id===s.id)+1;$('t3S').innerHTML=`<div class="t3h"><h3>Top 3 KPI achievers</h3><span class="note" style="margin:0">Across all ${R.length} successors</span></div>${podium(s.id)}<p class="myr"><b>Your rank: #${r} of ${R.length}</b> · KPI score ${score(s)} / 100${r>3?` · ${R[2][1]-score(s)} points to reach the top 3`:' · you are in the top 3'}</p>${T3NOTE}`};
 const renderM=()=>{
 const c=calc(),K=KD(c);
 const gap=S.pos.length-c.cov;
@@ -444,6 +475,7 @@ $('mHead').textContent=gap?`Coverage is ${pct(c.cov,S.pos.length)}%; ${gap} crit
 renderTop();
 $('mK').innerHTML=K.map(card).join('');
 renderDetail(c);
+renderTop3M();
 const L=actions(c).filter(a=>flt==='all'||a.o===flt);
 $('aN').textContent=`${L.length} item${L.length===1?'':'s'}${flt==='all'?'':' for '+OWN[flt]}`;
 $('aL').innerHTML=L.length?L.map(a=>`<div class="ai${a.hi?' hi':''}"><span><b>${esc(a.t)}<span class="own">${OWN[a.o]}</span></b><small>${esc(a.d)}</small></span>${a.b?`<button type="button" class="btn sm" data-a="${a.b}">${a.bl}</button>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>';
@@ -476,6 +508,7 @@ kcard('Knowledge verified',kn.length?pct(kv,kn.length)+'%':'—',kn.length?`${kv
 kcard('IDP progress',pct(id,s.idp.length)+'%',`${id} of ${s.idp.length} development and reward steps done`,pct(id,s.idp.length)),
 kcard('Last stay interview',mon(s.stay),over(s)?'Overdue: ask HR to book one':'Next one within 12 months',null,`<span class="st ${cls(r)}">${r} risk</span>`)
 ].join('');
+renderTop3S(s);
 $('sTasks').innerHTML=s.tasks.map(t=>`<div class="task"><span>${esc(t[0])}<small>${t[1]===2?(t[2]?'Independent · passed':'Decide & report · awaiting mentor check'):'Not yet independent'}${t[3]?' · safety/PPA approval applies':''}</small></span><span class="lad">${LAD.map((l,k)=>`<span class="${k===t[1]?'on':''}">${l}</span>`).join('')}</span></div>`).join('');
 $('sIdp').innerHTML=s.idp.map((x,j)=>`<label class="${x[1]?'done':''}"><input type="checkbox" data-i="${j}" ${x[1]?'checked':''}><span>${esc(x[0])}</span></label>`).join('');
 $('sKn').tBodies[0].innerHTML=kn.length?kn.map(k=>`<tr><td>${esc(k[0])}</td><td>${esc(k[1])}</td><td><span class="st ${k[3]?'ok':'mid'}">${k[3]?'Verified':'Pending'}</span></td></tr>`).join(''):'<tr><td colspan="3" class="note">Your mentor has not assigned a knowledge area yet.</td></tr>';
