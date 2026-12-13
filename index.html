@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Successor KPI Tracker</title>
-<meta name="claude:search" content="A concept prototype of a successor KPI tracker for a power plant's localisation programme. A manager sees six KPIs across all successors (succession coverage, readiness progress, independent tasks, knowledge backup, retention and an operations guardrail), then switches with one button to the screen a single successor sees to follow their own KPIs. Forest green and cream design with sample data.">
+<meta name="claude:search" content="A concept prototype of a successor KPI tracker for a power plant's localisation programme. A manager sees six KPIs with baseline, trend, formula, source and owner, an action list, a programme timeline and an operations guardrail chart around handover, then switches with one button to the screen a single successor sees to follow their own KPIs and give reward feedback. Forest green and cream design with sample data.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Jost:wght@600;700&display=swap" rel="stylesheet">
@@ -19,6 +19,7 @@ h2{font-size:clamp(22px,2.6vw,28px);text-transform:uppercase}h3{font-size:18px}
 .wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
 button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 .scroll{overflow-x:auto}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -31,15 +32,14 @@ button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
 .top h1{font-size:clamp(26px,3.4vw,38px);text-transform:uppercase}
 .top p{margin:4px 0 0;color:var(--sage);font-size:15px}
 .sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.seg{display:flex;background:#1d3a2a;border-radius:999px;padding:4px}
+.seg{display:flex;background:#1d3a2a;border-radius:999px;padding:4px;flex-wrap:wrap}
 .seg button{border:0;background:transparent;color:var(--sage);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:700}
 .seg button[aria-pressed=true]{background:var(--amber);color:var(--forest)}
 .sw select{background:#1d3a2a;color:#FAF7F2;border:1.5px solid #2f5440;border-radius:999px;padding:8px 14px;min-height:44px;width:auto}
-button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
 .note{font-size:13px;color:var(--mut);margin:10px 0 0}
 </style>
 <header class="top"><div class="wrap">
-<div><h1 id="ttl">Successor KPI tracker</h1><p id="sub">AES Mông Dương · from workforce localisation to management localisation</p></div>
+<div><h1 id="ttl">Successor KPI tracker</h1><p>AES Mông Dương · from workforce localisation to management localisation</p></div>
 <div class="sw"><div class="seg" role="group" aria-label="View"><button type="button" id="bM" aria-pressed="true">Manager view</button><button type="button" id="bS" aria-pressed="false">Successor view</button></div>
 <select id="who" aria-label="Successor"></select></div>
 </div></header>
@@ -48,17 +48,31 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 main{padding:20px 0 48px}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
 .soft{background:var(--sand);border-color:transparent}
-.kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+.ph{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:14px 0 4px}
+.ph div{border-radius:12px;padding:10px 12px;background:var(--sand);font-size:13px;color:var(--mut)}
+.ph div b{display:block;font-size:15px;color:var(--ink)}
+.ph div.done{background:light-dark(#dfe9dd,#1f3a27)}
+.ph div.on{background:var(--forest);color:var(--sage)}.ph div.on b{color:var(--amber)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:16px 0 0}
+.filt span{font-size:14px;font-weight:700;margin-right:4px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:38px;cursor:pointer;font-size:14px;font-weight:700;color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--forest);border-color:var(--forest);color:#FAF7F2}
+.kg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:12px 0 0}
 .kg.two{grid-template-columns:repeat(2,minmax(0,1fr));margin:0}
-@media(max-width:900px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:900px){.kg{grid-template-columns:repeat(2,minmax(0,1fr))}.ph{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:520px){.kg,.kg.two{grid-template-columns:minmax(0,1fr)}}
-.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start;text-align:left;font:inherit;color:inherit;transition:opacity .2s}
+button.k{cursor:pointer}
+button.k:hover{border-color:var(--moss)}
+.k[aria-expanded=true]{outline:3px solid var(--amber);outline-offset:-1px}
+.k.dim{opacity:.35}
 .k.hero{background:var(--forest);border-color:var(--forest);color:#FAF7F2}
 .k.hero .m,.k.hero small{color:var(--sage)}
 .k .m{font-size:13px;color:var(--mut);display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:4px 8px;min-height:24px}
 .k strong{font-size:clamp(26px,3vw,36px);line-height:1.05;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.k b{font-size:16px}
 .k small{font-size:13px;color:var(--mut)}
+.k .bl{display:flex;justify-content:space-between;gap:8px;font-size:13px;flex-wrap:wrap}
+.k .bl i{font-style:normal;font-weight:700}
 .bar{height:10px;border-radius:99px;background:var(--sand);overflow:hidden}
 .k.hero .bar{background:#1d3a2a}
 .bar i{display:block;height:100%;border-radius:99px;background:var(--moss);transition:width .4s}
@@ -67,44 +81,97 @@ main{padding:20px 0 48px}
 .ok{background:light-dark(#dfe9dd,#1f3a27);color:var(--moss)}
 .risk{background:light-dark(#f4dfd3,#3b2318);color:var(--ember)}
 .mid{background:light-dark(#f5ead2,#3a3018);color:light-dark(#8a6414,var(--amber))}
-.tbl{border-collapse:collapse;width:100%;font-size:15px}
-#mT{min-width:900px}#mT td:first-child{min-width:190px}#mT select{min-width:120px}
-@media(max-width:600px){#mT{min-width:0}}
-.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle}
-.tbl th{font-size:13px;color:var(--mut)}
-.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 .btn{border-radius:999px;border:1.5px solid light-dark(var(--forest),var(--sage));background:transparent;padding:7px 14px;min-height:40px;cursor:pointer;font-weight:700;color:light-dark(var(--forest),var(--sage));white-space:nowrap}
 .btn.f{background:var(--forest);color:#FAF7F2;border-color:var(--forest)}
-.rd{display:flex;gap:3px}
-.rd span{width:22px;height:8px;border-radius:99px;background:var(--sand)}
-.rd span.on{background:var(--moss)}
-.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-top:16px}
-.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
-.gr div{background:var(--bg);border-radius:12px;padding:12px;border:1px solid var(--line)}
-.gr b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
-.gr span{font-size:13px;color:var(--mut)}
-.spark{display:flex;align-items:end;gap:4px;height:40px;margin-top:6px}
-.spark i{flex:1;background:light-dark(var(--taupe),#3d5446);border-radius:3px 3px 0 0}
-.spark i.lt{background:var(--moss)}
-select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;width:auto}
-@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}.gr{grid-template-columns:minmax(0,1fr)}}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
 </style>
 <main class="wrap">
 
 <section id="vM">
-<h2 id="mHead">Succession is on track; one critical role has no successor</h2>
+<h2 id="mHead"></h2>
+<div class="ph" id="ph" aria-label="Programme timeline"></div>
+<p class="note" style="margin-top:6px">Programme started January 2026; we are in Month 12, the year-end review. Baseline = Q1 2026 talent review.</p>
+<div class="filt" role="group" aria-label="Who updates the data"><span>Who updates:</span><span id="flt" style="display:contents"></span></div>
 <div class="kg" id="mK"></div>
-<div class="panel">
-<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px"><h3>Successor pool</h3><span class="note" style="margin:0">Readiness: Department Head review every 6 months. Open any row to see that person's own screen.</span></div>
-<div class="scroll"><table class="tbl stack" id="mT"><thead><tr><th>Successor</th><th>Critical position</th><th>Readiness</th><th class="num">Independent tasks</th><th class="num">Knowledge verified</th><th>Retention risk</th><th></th></tr></thead><tbody></tbody></table></div>
-</div>
+
+<style>
+.det{margin-top:12px;background:var(--card);border:1.5px solid var(--amber);border-radius:16px;padding:18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:20px}
+.det h3{margin-bottom:4px}
+.det dl{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:6px 12px;margin:10px 0 0;font-size:15px}
+.det dt{color:var(--mut);font-size:14px}.det dd{margin:0}
+.why{background:var(--sand);border-radius:12px;padding:12px;font-size:15px;margin-top:12px}
+.tr{display:grid;gap:8px;margin-top:10px}
+.trr{display:grid;grid-template-columns:7em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.trr.tg span:first-child{color:var(--ember);font-weight:700}
+.trr .bar{height:14px}
+.trr.tg .bar i{background:transparent;border-right:3px solid var(--ember);border-radius:0}
+.rb{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:12px}
+.rb div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:13px;color:var(--mut)}
+.rb b{display:block;font-size:20px;color:var(--ink)}
+@media(max-width:760px){.det{grid-template-columns:minmax(0,1fr)}.det dl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div id="kD" hidden></div>
+
+<style>
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:stretch;margin-top:16px}
+.act{display:grid;gap:8px;margin-top:10px}
+.ai{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.ai b{display:block;font-size:15px}
+.ai small{color:var(--mut);font-size:13px}
+.ai.hi{border-left:4px solid var(--ember)}
+.own{font-size:12px;font-weight:700;color:var(--moss);border:1.5px solid var(--moss);border-radius:999px;padding:1px 8px;margin-left:6px;white-space:nowrap}
+.crit{font-size:14px;margin:8px 0 0;padding-left:18px}
+.crit li{margin:4px 0}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.ai{grid-template-columns:minmax(0,1fr)}}
+</style>
 <div class="g2">
-<div class="panel"><h3>Operational guardrail · last 6 months</h3>
-<p class="note" style="margin-top:4px">Monthly. A dip triggers root-cause investigation, never automatic blame on the successor.</p>
-<div class="gr" id="gR"></div></div>
+<div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Needs action this week</h3><span class="note" style="margin:0" id="aN"></span></div><div class="act" id="aL"></div></div>
+<div class="panel soft"><h3>How retention risk is rated</h3>
+<ul class="crit"><li><span class="st risk">High</span> stay interview older than 12 months, or a known outside offer</li><li><span class="st mid">Medium</span> concern raised about pay or career path at the last stay interview</li><li><span class="st ok">Low</span> none of the above</li></ul>
+<p class="note">Rated by HR after each stay interview. A risk to watch, not a finding that staff are unhappy: HR said earlier fairness concerns have largely eased.</p></div>
+</div>
+
+<style>
+.tbl{border-collapse:collapse;width:100%;font-size:15px}
+#mT{min-width:920px}#mT td:first-child{min-width:190px}#mT select{min-width:120px}
+@media(max-width:600px){#mT{min-width:0}}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle}
+.tbl th{font-size:13px;color:var(--mut)}
+.tbl th em{display:block;font-style:normal;font-weight:400;font-size:12px}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rd{display:flex;gap:3px;margin-top:4px}
+.rd span{width:22px;height:8px;border-radius:99px;background:var(--sand)}
+.rd span.on{background:var(--moss)}
+select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;width:auto}
+</style>
+<div class="panel" style="margin-top:16px">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px"><h3>Successor pool</h3><span class="note" style="margin:0">Each column shows who enters it. Former successors are kept for the record but left out of KPIs 1–4.</span></div>
+<div class="scroll"><table class="tbl stack" id="mT"><thead><tr><th>Successor</th><th>Critical position</th><th>Readiness<em>Dept Head · 6-monthly</em></th><th class="num">Independent tasks<em>Mentor · quarterly</em></th><th class="num">Knowledge verified<em>Mentor · quarterly</em></th><th>Retention risk<em>HR · after stay interview</em></th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+
+<style>
+.gch{display:grid;gap:14px;margin-top:12px}
+.gc h4{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.gc h4 span{font-weight:400;font-size:13px;color:var(--mut)}
+.cols{position:relative;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:90px;margin-top:6px;border-bottom:1px solid var(--line)}
+.cols i{display:block;background:var(--taupe);border-radius:4px 4px 0 0;position:relative}
+.cols i.af{background:var(--moss)}
+.cols i.bad{background:var(--ember)}
+.cols .hm{position:absolute;top:-4px;bottom:0;border-left:2px dashed var(--amber)}
+.cols .th{position:absolute;left:0;right:0;border-top:1.5px dashed var(--ember)}
+.mx{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:12px;color:var(--mut);text-align:center;margin-top:3px}
+.ba{font-size:13px;color:var(--mut);margin-top:4px}
+.ba b{color:var(--ink)}
+.pos{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
+</style>
+<div class="g2">
+<div class="panel"><h3>Operational guardrail · 2026</h3>
+<p class="note" style="margin-top:4px"><span style="color:var(--amber);font-weight:700">┆</span> handover of Safety &amp; Environment Manager to S-07 (August). Grey = before, green = after. Dashed red = threshold. Thresholds are placeholders until AES-approved targets are entered.</p>
+<div class="gch" id="gR"></div></div>
 <div class="panel soft"><h3>Critical positions</h3><div id="pL" style="margin-top:8px"></div></div>
 </div>
-<p class="note">Sample data for a class presentation (BUSM4187). Formulas follow the six KPIs in the HR improvement plan; targets are set after the Q1 baseline.</p>
+<p class="note">Sample data for a class presentation (BUSM4187), not AES records. Real figures from the HR interview: over 98% Vietnamese staff; one PCN and one TCN remain. Formulas follow the six KPIs in the HR improvement plan.</p>
 </section>
 
 <style>
@@ -125,13 +192,15 @@ select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px
 .lad{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
 .lad span{padding:5px 10px;font-size:13px;color:var(--mut)}
 .lad span.on{background:var(--moss);color:#fff;font-weight:700}
-.lad span.safe{background:var(--sand);color:var(--ember);font-weight:700}
 .ls{display:grid;gap:8px;margin-top:10px}
 .chk label{display:flex;gap:10px;align-items:center;margin:6px 0;min-height:36px;cursor:pointer}
 .chk input{width:20px;height:20px;flex:none;accent-color:var(--moss)}
 .chk label.done span{text-decoration:line-through;color:var(--mut)}
 form label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
 form input,form textarea,form select{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;width:100%}
+.sc{display:flex;gap:4px;flex-wrap:wrap}
+.sc button{width:44px;height:40px;border-radius:10px;border:1.5px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;color:var(--ink)}
+.sc button[aria-pressed=true]{background:var(--moss);border-color:var(--moss);color:#fff}
 .jr{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
 .jr b{display:block;font-size:15px}
 @media(max-width:860px){.me{grid-template-columns:minmax(0,1fr)}}
@@ -158,7 +227,13 @@ form input,form textarea,form select{border:1.5px solid var(--line);background:v
 
 <div class="g2">
 <div class="panel"><h3>Critical knowledge I back up</h3>
-<div class="scroll"><table class="tbl stack" id="sKn"><thead><tr><th>Knowledge area</th><th>Held by</th><th>Simulation check</th></tr></thead><tbody></tbody></table></div></div>
+<div class="scroll"><table class="tbl stack" id="sKn"><thead><tr><th>Knowledge area</th><th>Held by</th><th>Simulation check</th></tr></thead><tbody></tbody></table></div>
+<h3 style="margin-top:18px">Month-12 reward feedback</h3>
+<p class="note" style="margin-top:4px">Goes to HR only. Used to check that the reward roadmap is understood before handover.</p>
+<form id="fF"><label>How clear is my reward and career path? (1–5)</label><div class="sc" id="fC"></div>
+<label>How fair does my package feel for the role I am taking on? (1–5)</label><div class="sc" id="fR"></div>
+<label for="fN">Comment</label><input id="fN" placeholder="Optional">
+<div style="margin-top:12px;display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn f" type="submit">Send to HR</button><span class="note" style="margin:0" id="fS"></span></div></form></div>
 <div class="panel soft"><h3>Decision log</h3>
 <form id="jF"><label for="jT">Task</label><select id="jT"></select>
 <label for="jW">What I decided and why</label><textarea id="jW" rows="2" required></textarea>
@@ -172,149 +247,207 @@ form input,form textarea,form select{border:1.5px solid var(--line);background:v
 
 <script>
 {
-const KEY='aes-succ-kpi-v2';
+const KEY='aes-succ-kpi-v3';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const RL=['3+ years','1–2 years','Ready now'];
 const LAD=['Observe','Recommend','Decide & report'];
 const COMP=['Safety first','Decision-making','Collaboration','Communication','Technical expertise','Driving results'];
+const OWN={dh:'Dept Heads',me:'Mentors',hr:'HR',op:'Operations'};
+const PCN='Plant Director (PCN)',TCN='Technical Specialist (TCN)';
 const S0={
-pos:['Operations Manager','Maintenance Manager','Commercial & PPA Manager','C&I / DCS Lead','Finance Controller','Safety & Environment Manager','Shift Charge Engineer','Chemistry & Water Lead','IT/OT Cybersecurity Lead'],
+pos:[
+{n:'Operations Manager',a:[['Outage planning',PCN,'S-01',1],['Group reporting and governance',PCN,'S-01',1],['EVN dispatch and load changes',PCN,'S-01',0]]},
+{n:'Maintenance Manager',a:[['Boiler tube failure analysis',TCN,'S-02',1],['Turbine vibration diagnostics',TCN,'S-02',1],['Reliability-centred maintenance',TCN,'S-02',0]]},
+{n:'Commercial & PPA Manager',a:[['PPA commercial terms with EVN',PCN,'S-06',0],['Capacity and energy payment calculation','Commercial Manager (HCN)','S-06',0]]},
+{n:'C&I / DCS Lead',a:[['DCS control logic changes',TCN,'S-03',0],['Protection relay settings','Senior C&I engineer (HCN)','S-03',0]]},
+{n:'Finance Controller',a:[['Lender and bondholder reporting',PCN,'S-04',1],['BOT project finance model','Finance Director (HCN)','S-04',0]]},
+{n:'Safety & Environment Manager',a:[['Environmental monitoring and reporting','HSE Manager (HCN)','S-07',1],['ISO 45001 audit preparation','HSE Manager (HCN)','S-07',1]]},
+{n:'Shift Charge Engineer',a:[['Unit start-up and shutdown sequence',TCN,'S-08',1],['Emergency operating procedures','Head of Operations (HCN)','S-08',0]]},
+{n:'Chemistry & Water Lead',a:[['Boiler water chemistry control','Chemistry Lead (HCN)','S-09',1],['FGD chemistry',TCN,'S-09',0]]},
+{n:'IT/OT Cybersecurity Lead',a:[['OT network segmentation','IT/OT Lead (HCN)','',0],['Control-system incident response','IT/OT Lead (HCN)','',0]]}],
 succ:[
-{id:'S-01',name:'Trần Minh Khoa',pos:0,mentor:'Plant Manager (PCN)',prev:0,now:1,risk:'Low',stay:'2026-09-14',active:true,
+{id:'S-01',name:'Trần Minh Khoa',pos:0,mentor:PCN,prev:0,now:1,stay:'2026-09-14',fl:[],active:true,
 comp:[4.5,3.4,4.1,3.8,4.2,3.9],
 tasks:[['Approve shift roster changes',2,1,0],['Approve contractor spend within budget line',2,1,0],['Respond to EVN dispatch request',1,0,1],['Chair outage readiness review',1,0,0],['Lead monthly Group performance call',0,0,0]],
-know:[['Group reporting and governance','PCN',1],['Outage planning',"PCN",1],['EVN dispatch and load changes','PCN',0]],
 idp:[['Co-lead APEX project (cost reduction)',1],['Cross-department rotation: planning',1],['Business English for Group calls',0],['Reward roadmap explained: acting allowance',1],['1:1 package and career conversation before handover',0],['Milestone bonus check: first solo outage review',0]],
+fb:{c:4,f:3,n:'Clear on acting allowance; would like a promotion timeline.'},
 log:[{t:'Approve contractor spend within budget line',w:'Approved 3-day scaffolding extension; delay would push the outage schedule.',d:'2026-11-20'}]},
-{id:'S-02',name:'Lê Thu Hà',pos:1,mentor:'Technical Specialist (TCN)',prev:1,now:2,risk:'Medium',stay:'2026-04-02',active:true,
+{id:'S-02',name:'Lê Thu Hà',pos:1,mentor:TCN,prev:1,now:2,stay:'2026-04-02',fl:['pay'],active:true,
 comp:[4.8,4.2,4.0,3.7,4.6,4.3],
 tasks:[['Approve spare-part orders',2,1,0],['Set boiler inspection scope',2,1,1],['Repair or replace minor equipment',2,1,0],['Lead outage work-package review',1,0,0]],
-know:[['Boiler tube failure analysis','TCN',1],['Turbine vibration diagnostics','TCN',1],['Reliability-centred maintenance','TCN',0]],
-idp:[['Lead boiler inspection solo',1],['Mentor two junior engineers',1],['Reward roadmap explained: promotion criteria',1],['1:1 package and career conversation before handover',1],['Stay interview (overdue)',0]],
-log:[]},
-{id:'S-03',name:'Phạm Quốc Bảo',pos:3,mentor:'Technical Specialist (TCN)',prev:0,now:0,risk:'High',stay:'2025-08-10',active:true,
+idp:[['Lead boiler inspection solo',1],['Mentor two junior engineers',1],['Reward roadmap explained: promotion criteria',1],['1:1 package and career conversation before handover',1],['Acting allowance agreed for outage season',0]],
+fb:{c:3,f:2,n:'Same responsibility as the TCN role, package gap not fully explained.'},log:[]},
+{id:'S-03',name:'Phạm Quốc Bảo',pos:3,mentor:'Head of Maintenance (HCN)',prev:0,now:0,stay:'2025-08-10',fl:[],active:true,
 comp:[4.0,3.0,3.2,3.1,4.4,3.5],
 tasks:[['Approve DCS logic change (non-safety)',1,0,1],['Run alarm rationalisation review',1,0,0],['Approve vendor patch schedule',0,0,0],['Lead C&I shift handover',2,1,0]],
-know:[['DCS control logic changes','TCN',0],['Protection relay settings','TCN',0]],
-idp:[['Vendor DCS certification',0],['Co-lead APEX digital project',1],['Reward roadmap explained: salary progression',0],['Stay interview',0]],
-log:[]},
-{id:'S-04',name:'Nguyễn Hải Yến',pos:4,mentor:'Finance Director',prev:1,now:1,risk:'Low',stay:'2026-10-03',active:true,
+idp:[['Vendor DCS certification',0],['Co-lead APEX digital project',1],['Reward roadmap explained: salary progression',0]],
+fb:null,log:[]},
+{id:'S-04',name:'Nguyễn Hải Yến',pos:4,mentor:'Finance Director (HCN)',prev:1,now:1,stay:'2026-10-03',fl:[],active:true,
 comp:[4.1,3.9,4.4,4.2,4.0,4.1],
 tasks:[['Prepare monthly Group finance pack',2,1,0],['Answer lender reporting query',1,0,0],['Approve budget reallocation',1,0,0]],
-know:[['Lender and bondholder reporting','PCN',1],['BOT project finance model','PCN',0]],
 idp:[['Group reporting course',1],['Shadow lender meeting',1],['Reward roadmap explained: acting allowance',1],['Lead budget cycle with mentor',0]],
-log:[]},
-{id:'S-05',name:'Võ Đức Thành',pos:2,mentor:'Commercial Director (PCN)',prev:1,now:1,risk:'High',stay:'2026-03-01',active:false,
-comp:[3.9,3.6,3.8,4.0,3.7,3.8],tasks:[['Draft PPA invoice dispute reply',2,1,1]],know:[['PPA commercial terms with EVN','PCN',0]],idp:[['Left the company (voluntary) in Q3',1]],log:[]},
-{id:'S-06',name:'Đỗ Thanh Tùng',pos:2,mentor:'Commercial Director (PCN)',prev:0,now:0,risk:'Medium',stay:'2026-11-05',active:true,
+fb:{c:4,f:4,n:''},log:[]},
+{id:'S-05',name:'Võ Đức Thành',pos:2,mentor:PCN,prev:1,now:1,stay:'2026-03-01',fl:['offer'],active:false,left:{d:'2026-08',type:'Voluntary',why:'Outside offer with higher base pay',exit:0},
+comp:[3.9,3.6,3.8,4.0,3.7,3.8],tasks:[['Draft PPA invoice dispute reply',2,1,1]],idp:[['Left the company in August 2026',1]],fb:null,log:[]},
+{id:'S-06',name:'Đỗ Thanh Tùng',pos:2,mentor:PCN,prev:0,now:0,stay:'2026-11-05',fl:['path'],active:true,
 comp:[4.0,3.2,3.9,4.1,3.6,3.7],
 tasks:[['Draft PPA invoice dispute reply',1,0,1],['Prepare monthly EVN energy statement',2,1,0],['Join tariff review with EVN',0,0,1]],
-know:[['PPA commercial terms with EVN','PCN',0],['Capacity and energy payment calculation','PCN',0]],
-idp:[['Newly named successor after S-05 left',1],['PPA training with Group legal',0],['Reward roadmap explained: acting allowance',0],['Shadow EVN monthly meeting',1]],
-log:[]},
-{id:'S-07',name:'Bùi Ngọc Anh',pos:5,mentor:'HSE Director',prev:1,now:2,risk:'Low',stay:'2026-08-20',active:true,
+idp:[['Named successor after S-05 left (September)',1],['PPA training with Group legal',0],['Reward roadmap explained: acting allowance',0],['Shadow EVN monthly meeting',1]],
+fb:null,log:[]},
+{id:'S-07',name:'Bùi Ngọc Anh',pos:5,mentor:'HSE Manager (HCN)',prev:1,now:2,stay:'2026-08-20',fl:[],active:true,
 comp:[4.9,4.3,4.5,4.4,4.1,4.2],
 tasks:[['Approve permit-to-work for non-critical jobs',2,1,1],['Lead incident investigation (non-fatal)',2,1,1],['Report to provincial environment office',2,1,0],['Run annual emergency drill',2,1,1]],
-know:[['Environmental monitoring and reporting','PCN',1],['ISO 45001 audit preparation','PCN',1]],
-idp:[['Lead site-wide safety stand-down',1],['ISO 45001 lead auditor course',1],['1:1 package and career conversation before handover',1],['Milestone bonus check: first solo audit',1]],
+idp:[['Took over the role in August 2026',1],['ISO 45001 lead auditor course',1],['1:1 package and career conversation before handover',1],['Milestone bonus check: first solo audit',1]],
+fb:{c:5,f:4,n:'Milestone bonus made the handover feel recognised.'},
 log:[{t:'Run annual emergency drill',w:'Moved drill to night shift to test the weakest crew coverage.',d:'2026-11-28'}]},
-{id:'S-08',name:'Hoàng Văn Nam',pos:6,mentor:'Operations Manager (acting)',prev:0,now:1,risk:'High',stay:'2025-11-18',active:true,
+{id:'S-08',name:'Hoàng Văn Nam',pos:6,mentor:'Head of Operations (HCN)',prev:0,now:1,stay:'2025-11-18',fl:['offer'],active:true,
 comp:[4.3,3.5,3.6,3.3,4.2,3.8],
-tasks:[['Start-up of one unit after trip',1,0,1],['Load change on EVN request',2,1,0],['Isolate equipment for maintenance',2,1,1],['Lead shift handover meeting',2,1,0]],
-know:[['Unit start-up and shutdown sequence','TCN',1],['Emergency operating procedures','TCN',0]],
-idp:[['Simulator refresher: unit trip',1],['Acting shift charge 4 weeks',0],['Reward roadmap explained: promotion criteria',0],['Stay interview (overdue)',0]],
-log:[]},
-{id:'S-09',name:'Đặng Mai Linh',pos:7,mentor:'Technical Specialist (TCN)',prev:1,now:1,risk:'Medium',stay:'2026-05-12',active:true,
+tasks:[['Start-up of one unit after trip',1,0,1],['Load change on EVN request',2,1,0],['Isolate equipment for maintenance',2,1,1],['Lead shift handover meeting',2,0,0]],
+idp:[['Simulator refresher: unit trip',1],['Acting shift charge 4 weeks',0],['Reward roadmap explained: promotion criteria',0]],
+fb:null,log:[]},
+{id:'S-09',name:'Đặng Mai Linh',pos:7,mentor:TCN,prev:1,now:1,stay:'2026-05-12',fl:['pay'],active:true,
 comp:[4.4,3.7,4.0,3.9,4.3,3.9],
 tasks:[['Adjust boiler water dosing',2,1,0],['Approve lab result release',2,1,0],['Respond to condenser leak alarm',1,0,1]],
-know:[['Boiler water chemistry control','TCN',1],['Flue gas desulphurisation chemistry','TCN',0]],
 idp:[['Co-lead APEX chemical cost project',1],['FGD vendor training',0],['Reward roadmap explained: salary progression',1]],
-log:[]},
-{id:'S-10',name:'Ngô Gia Huy',pos:0,mentor:'Plant Manager (PCN)',prev:0,now:0,risk:'Low',stay:'2026-10-21',active:true,
+fb:null,log:[]},
+{id:'S-10',name:'Ngô Gia Huy',pos:0,mentor:'Head of Operations (HCN)',prev:0,now:0,stay:'2026-10-21',fl:[],active:true,
 comp:[4.2,3.1,3.8,3.6,4.0,3.5],
 tasks:[['Approve shift roster changes',1,0,0],['Defer non-critical maintenance',0,0,0],['Lead non-safety incident review',1,0,0]],
-know:[['Outage planning','PCN',0]],
 idp:[['Second successor for Operations Manager',1],['Cross-department rotation: maintenance',0],['Business English for Group calls',0]],
-log:[]}],
-grd:{safety:[0,0,1,0,0,0],avail:[91.2,92.0,90.4,91.8,92.6,92.3],heat:[9420,9405,9460,9398,9380,9372],m:['Jul','Aug','Sep','Oct','Nov','Dec'],tAvail:90,tHeat:9450}
+fb:null,log:[]}],
+eng:{start:24,now:22,vol:2,inv:0},
+grd:{m:['J','F','M','A','M','J','J','A','S','O','N','D'],ho:7,safety:[0,1,0,0,0,0,1,0,0,0,0,0],avail:[90.8,91.5,89.6,91.0,91.9,92.4,90.7,91.2,92.0,91.8,92.6,92.3],heat:[9460,9440,9470,9430,9420,9410,9450,9420,9400,9398,9380,9372],tAvail:90,tHeat:9450}
 };
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.succ)S=JSON.parse(JSON.stringify(S0));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let view='m',cur=0;
+let view='m',cur=0,open=null,flt='all';
 const act=()=>S.succ.filter(s=>s.active);
 const indep=s=>s.tasks.filter(t=>t[1]===2&&t[2]).length;
-const kv=s=>s.know.filter(k=>k[2]).length;
+const myK=s=>S.pos.flatMap(p=>p.a).filter(a=>a[2]===s.id);
 const pct=(a,b)=>b?Math.round(100*a/b):0;
 const mo=d=>{if(!d)return 99;const a=new Date(d+'T00:00'),n=new Date();return (n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth()};
+const over=s=>mo(s.stay)>12;
+const risk=s=>over(s)||s.fl.includes('offer')?'High':(s.fl.includes('pay')||s.fl.includes('path'))?'Medium':'Low';
+const why=s=>[over(s)&&'stay interview overdue',s.fl.includes('offer')&&'outside offer',s.fl.includes('pay')&&'pay concern',s.fl.includes('path')&&'career path concern'].filter(Boolean).join(', ');
 const cls=r=>r==='High'?'risk':r==='Medium'?'mid':'ok';
-const rd=n=>`<span class="rd" aria-label="${RL[n]}">${[0,1,2].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</span>`;
+const mon=d=>new Date(d+'T00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'});
+const PH=[['Months 1–3','Critical positions, successors, gaps, knowledge'],['Months 4–5','IDPs, mentors, decision scope, reward roadmap'],['Months 6–11','Mentoring, shadowing, APEX, decisions'],['Month 12','Readiness, backup, reward feedback, review'],['2028–2030','More roles; post-handover tracking']];
 
 const calc=()=>{
-const A=act();
+const A=act(),g=S.grd,L=11;
 const cov=S.pos.filter((p,i)=>A.some(s=>s.pos===i)).length;
 const prog=A.filter(s=>s.now>s.prev).length;
 const tt=A.reduce((a,s)=>a+s.tasks.length,0),ti=A.reduce((a,s)=>a+indep(s),0);
-const kt=S.succ.reduce((a,s)=>a+s.know.length,0),kk=S.succ.reduce((a,s)=>a+kv(s),0);
-const g=S.grd,L=g.avail.length-1;
+const ka=S.pos.flatMap(p=>p.a),kk=ka.filter(a=>a[2]&&a[3]).length;
 const gOk=g.safety[L]===0&&g.avail[L]>=g.tAvail&&g.heat[L]<=g.tHeat;
-return {A,cov,prog,tt,ti,kt,kk,ret:A.length,start:S.succ.length,gOk,L};
+return {A,cov,prog,tt,ti,kt:ka.length,kk,ret:A.length,start:S.succ.length,gOk};
 };
-const kcard=(h,label,val,sub,p,tag)=>`<div class="k${h?' hero':''}"><span class="m"><span>${label}</span>${tag||''}</span><strong>${val}</strong>${p!=null?`<div class="bar"><i style="width:${p}%"></i></div>`:''}<small>${sub}</small></div>`;
+const KD=c=>[
+{t:'Succession coverage',own:['hr','dh'],v:pct(c.cov,S.pos.length),n:`${c.cov} of ${S.pos.length} critical positions have an assessed successor`,base:44,mid:78,tg:100,tgT:'100% by end of 2027, set after the Q1 baseline',f:'Positions with ≥1 assessed successor ÷ all critical positions × 100',src:'Workday, succession planning records, talent review',fr:'Every 6 months',root:'No structured succession mapping for critical positions: localisation was tracked by headcount, not by who can take over each role.'},
+{t:'Readiness progress',own:['dh'],v:pct(c.prog,c.A.length),n:`${c.prog} of ${c.A.length} successors moved up ≥1 readiness level`,base:null,mid:22,tg:40,tgT:'≥ 40% move up a level each year',f:'Successors up ≥1 level ÷ successors assessed × 100',src:'Workday, performance reviews, IDPs, talent review',fr:'Every 6 months',root:'Performance reviews judged the current job only and were not linked to the IDP or to readiness for the next role.'},
+{t:'Independent tasks',own:['me'],v:pct(c.ti,c.tt),n:`${c.ti} of ${c.tt} critical tasks done alone to standard`,base:21,mid:36,tg:60,tgT:'≥ 60% within 12 months of the baseline',f:'Critical tasks done independently to standard ÷ critical tasks checked × 100',src:'Decision logs, mentor assessments, operational records',fr:'Quarterly',root:'Mentoring passed on knowledge but gave no controlled path to hand over decision authority.'},
+{t:'Knowledge backup',own:['me','dh'],v:pct(c.kk,c.kt),n:`${c.kk} of ${c.kt} critical knowledge areas have a verified local backup`,base:15,mid:30,tg:100,tgT:'100% within 6 months of finishing the knowledge map',f:'Areas with a verified HCN backup ÷ all critical knowledge areas identified × 100 (areas with no backup count as 0)',src:'Knowledge maps, training records, simulation results, mentor assessments',fr:'Quarterly',root:'Critical knowledge sits with a few people and transfer was not checked area by area.'},
+{t:'Successor retention',own:['hr'],v:pct(c.ret,c.start),n:`${c.ret} of ${c.start} successors still with AES`,base:100,mid:100,tg:100,tgT:'At or above baseline; exact target after reviewing past turnover',f:'Successors employed at period end ÷ successors at period start × 100',src:'HRIS, employee records, stay interviews, exit interviews',fr:'Quarterly, totalled yearly',root:'Succession planning, reward communication and retention were not linked, so the gap between expat and local packages was left unexplained.'},
+{t:'Operations guardrail',own:['op'],v:c.gOk?'Holding':'Check',n:'Safety, availability and heat rate within thresholds',base:null,mid:null,tg:null,tgT:'Stay within AES-approved limits; never trade safety for localisation speed',f:'Monthly safety, plant availability and heat rate, compared before and after each handover',src:'Plant operational reports, safety reports, maintenance records',fr:'Monthly',root:'Localisation success was measured by HCN share and training counts, not linked to business continuity.'}];
+
+const renderTop=()=>{
+$('ph').innerHTML=PH.map((p,i)=>`<div class="${i<3?'done':i===3?'on':''}"><b>${p[0]}${i===3?' · now':''}</b>${p[1]}</div>`).join('');
+$('flt').innerHTML=[['all','All'],...Object.entries(OWN)].map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('');
+};
+
+const card=(k,i)=>{const dim=flt!=='all'&&!k.own.includes(flt);const num=typeof k.v==='number';
+return `<button type="button" class="k${i===0?' hero':''}${dim?' dim':''}" data-k="${i}" aria-expanded="${open===i}" aria-controls="kD">
+<span class="m"><span>${i+1} · ${k.t}</span>${num?'':`<span class="st ${k.v==='Holding'?'ok':'risk'}">${k.v==='Holding'?'Within limits':'Investigate'}</span>`}</span>
+<strong>${num?k.v+'%':k.v}</strong>${num?`<div class="bar"><i style="width:${k.v}%"></i></div>`:''}<small>${k.n}</small>
+<span class="bl"><span>Baseline Q1: <i>${k.base==null?(i===5?'Within limits':'Set in Q1'):k.base+'%'}</i></span><span>Target: <i>${k.tg==null?'AES limits':k.tg+'%'}</i></span></span>
+<small>${k.own.map(o=>OWN[o]).join(' + ')} · ${k.fr.toLowerCase()} · tap for detail</small></button>`};
+
+const renderDetail=c=>{
+const box=$('kD');if(open==null){box.hidden=true;box.innerHTML='';return}
+const k=KD(c)[open];box.hidden=false;
+const num=typeof k.v==='number';
+const trend=num?[['Q1 2026',k.base],['Jun 2026',k.mid],['Dec 2026',k.v]].map(r=>`<div class="trr"><span>${r[0]}</span><div class="bar"><i style="width:${r[1]??0}%"></i></div><span class="num">${r[1]==null?'—':r[1]+'%'}</span></div>`).join('')+`<div class="trr tg"><span>Target</span><div class="bar"><i style="width:${k.tg}%"></i></div><span class="num">${k.tg}%</span></div>`:'<p class="note">See the 2026 guardrail charts below the successor table.</p>';
+let extra='';
+if(open===4){const e=S.eng,L=S.succ.filter(s=>!s.active);extra=`<div class="rb"><div><b>${pct(e.now,e.start)}%</b>Engineers with 3–7 years kept (${e.now}/${e.start})</div><div><b>${e.vol} / ${e.inv}</b>Engineer exits: voluntary / involuntary</div><div><b>${L.filter(s=>s.left.type==='Voluntary').length} / ${L.filter(s=>s.left.type!=='Voluntary').length}</b>Successor exits: voluntary / involuntary</div><div><b>${L.filter(s=>s.left.exit).length} of ${L.length}</b>Exit interviews analysed</div><div><b>${act().filter(over).length}</b>Stay interviews overdue</div><div><b>${(()=>{const f=act().filter(s=>s.fb);return f.length?(f.reduce((a,s)=>a+s.fb.c,0)/f.length).toFixed(1)+' / '+(f.reduce((a,s)=>a+s.fb.f,0)/f.length).toFixed(1):'—'})()}</b>Month-12 reward feedback: clarity / fairness (of 5, ${act().filter(s=>s.fb).length} replies)</div></div>`}
+box.innerHTML=`<div class="det"><div><h3>${open+1} · ${k.t}</h3><span class="st ok">Updated by ${k.own.map(o=>OWN[o]).join(' + ')}</span>
+<dl><dt>Formula</dt><dd>${k.f}</dd><dt>Now</dt><dd>${k.n}</dd><dt>Data source</dt><dd>${k.src}</dd><dt>Frequency</dt><dd>${k.fr}</dd><dt>Target</dt><dd>${k.tgT}</dd></dl>
+<div class="why"><b>Why it matters (root cause from 5 Whys):</b> ${k.root}</div></div>
+<div><h3 style="font-size:15px">Trend: baseline → mid-year → now</h3><div class="tr">${trend}</div>${extra}
+<p class="note">Baseline and mid-year values are sample figures. <button type="button" class="btn sm" id="kX" style="margin-left:6px">Close</button></p></div></div>`;
+};
+
+const actions=c=>{
+const L=[],A=c.A;
+S.pos.forEach((p,i)=>{if(!A.some(s=>s.pos===i))L.push({o:'dh',hi:1,t:`Name a successor for ${p.n}`,d:'No one in the pool; KPI 1 stays below 100% until filled.'})});
+const nb=S.pos.flatMap(p=>p.a.filter(a=>!a[2]).map(a=>a[0]));
+if(nb.length)L.push({o:'me',hi:1,t:`Assign a local backup to ${nb.length} knowledge area${nb.length>1?'s':''}`,d:nb.join(', ')});
+S.succ.filter(s=>!s.active&&!s.left.exit).forEach(s=>L.push({o:'hr',hi:1,t:`Analyse exit interview: ${s.name} (${s.id})`,d:`${s.left.type}, ${mon(s.left.d+'-01')}: ${s.left.why}`,b:`ex-${S.succ.indexOf(s)}`,bl:'Mark done'}));
+A.filter(over).forEach(s=>L.push({o:'hr',hi:1,t:`Book stay interview: ${s.name}`,d:`Last one ${mon(s.stay)}; retention risk is High until done.`,b:`st-${S.succ.indexOf(s)}`,bl:'Log today'}));
+A.forEach(s=>s.tasks.forEach(t=>{if(t[1]===2&&!t[2])L.push({o:'me',t:`Check decision quality: ${t[0]}`,d:`${s.name} is at Decide & report; mentor sign-off pending.`})}));
+const nf=A.filter(s=>!s.fb);if(nf.length)L.push({o:'hr',t:`Collect Month-12 reward feedback from ${nf.length} successors`,d:nf.map(s=>s.name).join(', ')});
+if(!c.gOk)L.push({o:'op',hi:1,t:'Investigate guardrail breach',d:'Root-cause first; do not blame the successor by default.'});
+return L;
+};
 
 const renderM=()=>{
-const c=calc();
-$('mHead').textContent=c.cov<S.pos.length?`Succession is moving; ${S.pos.length-c.cov} critical role${S.pos.length-c.cov>1?'s have':' has'} no successor`:'Every critical role has a successor';
-$('mK').innerHTML=[
-kcard(1,'1 · Succession coverage',pct(c.cov,S.pos.length)+'%',`${c.cov} of ${S.pos.length} critical positions have an assessed successor`,pct(c.cov,S.pos.length)),
-kcard(0,'2 · Readiness progress',pct(c.prog,c.A.length)+'%',`${c.prog} of ${c.A.length} successors moved up ≥1 level this review`,pct(c.prog,c.A.length)),
-kcard(0,'3 · Independent tasks',pct(c.ti,c.tt)+'%',`${c.ti} of ${c.tt} critical tasks done alone to standard`,pct(c.ti,c.tt)),
-kcard(0,'4 · Knowledge backup',pct(c.kk,c.kt)+'%',`${c.kk} of ${c.kt} critical knowledge areas verified · target 100%`,pct(c.kk,c.kt)),
-kcard(0,'5 · Successor retention',pct(c.ret,c.start)+'%',`${c.ret} of ${c.start} successors still with AES · ${c.A.filter(s=>mo(s.stay)>12).length} stay interview overdue`,pct(c.ret,c.start)),
-kcard(0,'6 · Operations guardrail',c.gOk?'Holding':'Check',`Safety, availability and heat rate within approved targets`,null,`<span class="st ${c.gOk?'ok':'risk'}">${c.gOk?'Within limits':'Investigate'}</span>`)
-].join('');
-$('mT').tBodies[0].innerHTML=S.succ.map((s,i)=>`<tr${s.active?'':' style="opacity:.55"'}><td><b>${esc(s.name)}</b><br><span class="note" style="margin:0">${s.id} · mentor: ${esc(s.mentor)}</span></td><td>${esc(S.pos[s.pos])}</td><td>${s.active?`<select class="sm" data-r="${i}" aria-label="Readiness of ${esc(s.name)}">${RL.map((r,k)=>`<option value="${k}" ${k===s.now?'selected':''}>${r}</option>`).join('')}</select><br>${rd(s.now)} ${s.now>s.prev?'<span class="st ok">▲ up</span>':''}`:'<span class="st risk">Left</span>'}</td><td class="num">${indep(s)} / ${s.tasks.length}</td><td class="num">${kv(s)} / ${s.know.length}</td><td><span class="st ${cls(s.risk)}">${s.risk}</span>${s.active&&mo(s.stay)>12?' <span class="st risk">Stay int. overdue</span>':''}</td><td>${s.active?`<button class="btn sm f" type="button" data-v="${i}">View as successor →</button>`:''}</td></tr>`).join('');
-const g=S.grd,L=g.avail.length-1,mx=Math.max(...g.heat),mn=Math.min(...g.heat)-30;
-$('gR').innerHTML=[
-['Safety incidents',g.safety[L],'This month · target 0',g.safety.map(v=>`<i style="height:${v?100:6}%;${v?'background:var(--ember)':''}"></i>`)],
-['Plant availability',g.avail[L].toFixed(1)+'%','Target ≥ '+g.tAvail+'%',g.avail.map((v,i)=>`<i class="${i===L?'lt':''}" style="height:${(v-85)/10*100}%"></i>`)],
-['Heat rate kJ/kWh',g.heat[L].toLocaleString('en-US'),'Target ≤ '+g.tHeat.toLocaleString('en-US')+' · lower is better',g.heat.map((v,i)=>`<i class="${i===L?'lt':''}" style="height:${(v-mn)/(mx-mn)*100}%"></i>`)]
-].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><div class="spark" aria-hidden="true">${r[3].join('')}</div></div>`).join('');
+const c=calc(),K=KD(c);
+const gap=S.pos.length-c.cov;
+$('mHead').textContent=gap?`Coverage is ${pct(c.cov,S.pos.length)}%; ${gap} critical role${gap>1?'s have':' has'} no successor`:'Every critical role has a successor';
+renderTop();
+$('mK').innerHTML=K.map(card).join('');
+renderDetail(c);
+const L=actions(c).filter(a=>flt==='all'||a.o===flt);
+$('aN').textContent=`${L.length} item${L.length===1?'':'s'}${flt==='all'?'':' for '+OWN[flt]}`;
+$('aL').innerHTML=L.length?L.map(a=>`<div class="ai${a.hi?' hi':''}"><span><b>${esc(a.t)}<span class="own">${OWN[a.o]}</span></b><small>${esc(a.d)}</small></span>${a.b?`<button type="button" class="btn sm" data-a="${a.b}">${a.bl}</button>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>';
+$('mT').tBodies[0].innerHTML=S.succ.map((s,i)=>{const r=risk(s);return `<tr${s.active?'':' style="opacity:.6"'}><td><b>${esc(s.name)}</b><br><span class="note" style="margin:0">${s.id} · mentor: ${esc(s.mentor)}</span></td><td>${esc(S.pos[s.pos].n)}</td><td>${s.active?`<select class="sm" data-r="${i}" aria-label="Readiness of ${esc(s.name)}">${RL.map((x,k)=>`<option value="${k}" ${k===s.now?'selected':''}>${x}</option>`).join('')}</select><div class="rd">${[0,1,2].map(k=>`<span class="${k<=s.now?'on':''}"></span>`).join('')}</div>${s.now>s.prev?'<span class="st ok">▲ up from '+RL[s.prev]+'</span>':''}`:`<span class="st risk">Left ${mon(s.left.d+'-01')}</span>`}</td><td class="num">${s.active?indep(s)+' / '+s.tasks.length:'excluded'}</td><td class="num">${s.active?(()=>{const k=myK(s);return k.length?k.filter(a=>a[3]).length+' / '+k.length:'none assigned'})():'excluded'}</td><td>${s.active?`<span class="st ${cls(r)}">${r}</span><br><span class="note" style="margin:0">${why(s)||'no flags'}</span>`:`<span class="note" style="margin:0">${s.left.type} exit</span>`}</td><td>${s.active?`<button class="btn f" type="button" data-v="${i}">View as successor →</button>`:''}</td></tr>`}).join('');
+const g=S.grd,H=g.ho;
+const ch=(name,arr,fmt,lo,hi,th,good,sub)=>{const bef=arr.slice(0,H),aft=arr.slice(H),av=x=>x.reduce((a,b)=>a+b,0)/x.length;const y=v=>Math.max(4,(v-lo)/(hi-lo)*100);
+return `<div class="gc"><h4>${name}<span>${sub}</span></h4><div class="cols">${arr.map((v,i)=>`<i class="${!good(v)?'bad':i>=H?'af':''}" style="height:${y(v)}%" title="${g.m[i]}: ${fmt(v)}"></i>`).join('')}${th!=null?`<span class="th" style="bottom:${y(th)}%"></span>`:''}<span class="hm" style="left:calc(${H/12*100}% - 2px)"></span></div><div class="mx">${g.m.map(m=>`<span>${m}</span>`).join('')}</div><p class="ba">Before handover avg <b>${fmt(av(bef))}</b> · after <b>${fmt(av(aft))}</b> · Dec <b>${fmt(arr[11])}</b></p></div>`};
+$('gR').innerHTML=ch('Plant availability',g.avail,v=>v.toFixed(1)+'%',87,94,g.tAvail,v=>v>=g.tAvail,'threshold ≥ '+g.tAvail+'% (placeholder)')+
+ch('Heat rate, kJ/kWh',g.heat,v=>Math.round(v).toLocaleString('en-US'),9330,9490,g.tHeat,v=>v<=g.tHeat,'lower is better · threshold ≤ '+g.tHeat.toLocaleString('en-US')+' (placeholder)')+
+ch('Recordable safety incidents',g.safety,v=>Number.isInteger(v)?String(v):v.toFixed(2),-.25,1.2,null,v=>v===0,'target 0 every month');
 const A=act();
-$('pL').innerHTML=S.pos.map((p,i)=>{const ss=A.filter(x=>x.pos===i);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span>${esc(p)}</span><span style="display:flex;gap:4px;flex-wrap:wrap">${ss.length?ss.map(s=>`<span class="st ${s.now===2?'ok':'mid'}">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`).join(''):'<span class="st risk">No successor</span>'}</span></div>`}).join('');
+$('pL').innerHTML=S.pos.map((p,i)=>{const ss=A.filter(x=>x.pos===i);const v=p.a.filter(a=>a[2]&&a[3]).length;return `<div class="pos"><span>${esc(p.n)}<br><span class="note" style="margin:0">Knowledge ${v}/${p.a.length} verified</span></span><span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${ss.length?ss.map(s=>`<span class="st ${s.now===2?'ok':'mid'}">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`).join(''):'<span class="st risk">No successor</span>'}</span></div>`}).join('');
 };
 
+const kcard=(label,val,sub,p,tag)=>`<div class="k"><span class="m"><span>${label}</span>${tag||''}</span><strong>${val}</strong>${p!=null?`<div class="bar"><i style="width:${p}%"></i></div>`:''}<small>${sub}</small></div>`;
 const renderS=()=>{
-const s=S.succ[cur];
+const s=S.succ[cur],kn=myK(s),kv=kn.filter(a=>a[3]).length,r=risk(s);
 $('sHead').textContent=`My KPIs · ${s.name}`;
-$('sRole').textContent=`Successor for ${S.pos[s.pos]} · mentor: ${s.mentor}`;
-$('sSteps').innerHTML=RL.map((r,k)=>`<div class="${k===s.now?'on':''}"><b>${r}</b>${k===s.prev&&k!==s.now?'last review':k===s.now?'now':''}</div>`).join('');
+$('sRole').textContent=`Successor for ${S.pos[s.pos].n} · mentor: ${s.mentor}`;
+$('sSteps').innerHTML=RL.map((x,k)=>`<div class="${k===s.now?'on':''}"><b>${x}</b>${k===s.prev&&k!==s.now?'Q1 baseline':k===s.now?'now':''}</div>`).join('');
 const gaps=COMP.filter((c,i)=>s.comp[i]<3.8);
 $('sNext').textContent=s.now===2?'You are ready now. Keep the decision log going until handover.':`Next level needs more independent decisions${gaps.length?' and work on: '+gaps.join(', '):''}.`;
 $('sComp').innerHTML=COMP.map((c,i)=>`<div class="cr"><span>${c}</span><div class="bar"><i class="${s.comp[i]<3.8?'gap':''}" style="width:${s.comp[i]/5*100}%"></i></div><span class="num">${s.comp[i].toFixed(1)}</span></div>`).join('');
 const id=s.idp.filter(x=>x[1]).length;
 $('sK').innerHTML=[
-kcard(0,'Independent tasks',pct(indep(s),s.tasks.length)+'%',`${indep(s)} of ${s.tasks.length} critical tasks done alone`,pct(indep(s),s.tasks.length)),
-kcard(0,'Knowledge verified',pct(kv(s),s.know.length)+'%',`${kv(s)} of ${s.know.length} areas passed a simulation check`,pct(kv(s),s.know.length)),
-kcard(0,'IDP progress',pct(id,s.idp.length)+'%',`${id} of ${s.idp.length} development and reward steps done`,pct(id,s.idp.length)),
-kcard(0,'Last stay interview',new Date(s.stay+'T00:00').toLocaleDateString('en-US',{month:'short',year:'numeric'}),mo(s.stay)>12?'Overdue: ask HR to book one':'Next one within 12 months',null,mo(s.stay)>12?'<span class="st risk">Overdue</span>':'<span class="st ok">Up to date</span>')
+kcard('Independent tasks',pct(indep(s),s.tasks.length)+'%',`${indep(s)} of ${s.tasks.length} critical tasks done alone`,pct(indep(s),s.tasks.length)),
+kcard('Knowledge verified',kn.length?pct(kv,kn.length)+'%':'—',kn.length?`${kv} of ${kn.length} areas passed a simulation check`:'No knowledge area assigned yet',kn.length?pct(kv,kn.length):null),
+kcard('IDP progress',pct(id,s.idp.length)+'%',`${id} of ${s.idp.length} development and reward steps done`,pct(id,s.idp.length)),
+kcard('Last stay interview',mon(s.stay),over(s)?'Overdue: ask HR to book one':'Next one within 12 months',null,`<span class="st ${cls(r)}">${r} risk</span>`)
 ].join('');
-$('sTasks').innerHTML=s.tasks.map(t=>`<div class="task"><span>${esc(t[0])}<small>${t[1]===2?(t[2]?'Independent · passed':'Decide & report · awaiting check'):'Not yet independent'}${t[3]?' · safety/PPA approval applies':''}</small></span><span class="lad">${LAD.map((l,k)=>`<span class="${k===t[1]?'on':''}">${l}</span>`).join('')}</span></div>`).join('');
+$('sTasks').innerHTML=s.tasks.map(t=>`<div class="task"><span>${esc(t[0])}<small>${t[1]===2?(t[2]?'Independent · passed':'Decide & report · awaiting mentor check'):'Not yet independent'}${t[3]?' · safety/PPA approval applies':''}</small></span><span class="lad">${LAD.map((l,k)=>`<span class="${k===t[1]?'on':''}">${l}</span>`).join('')}</span></div>`).join('');
 $('sIdp').innerHTML=s.idp.map((x,j)=>`<label class="${x[1]?'done':''}"><input type="checkbox" data-i="${j}" ${x[1]?'checked':''}><span>${esc(x[0])}</span></label>`).join('');
-$('sKn').tBodies[0].innerHTML=s.know.map(k=>`<tr><td>${esc(k[0])}</td><td>${esc(k[1])}</td><td><span class="st ${k[2]?'ok':'mid'}">${k[2]?'Verified':'Pending'}</span></td></tr>`).join('');
+$('sKn').tBodies[0].innerHTML=kn.length?kn.map(k=>`<tr><td>${esc(k[0])}</td><td>${esc(k[1])}</td><td><span class="st ${k[3]?'ok':'mid'}">${k[3]?'Verified':'Pending'}</span></td></tr>`).join(''):'<tr><td colspan="3" class="note">Your mentor has not assigned a knowledge area yet.</td></tr>';
+const f=s.fb||{c:0,f:0,n:''};
+$('fC').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-fc="${n}" aria-pressed="${f.c===n}">${n}</button>`).join('');
+$('fR').innerHTML=[1,2,3,4,5].map(n=>`<button type="button" data-ff="${n}" aria-pressed="${f.f===n}">${n}</button>`).join('');
+$('fN').value=f.n||'';$('fS').textContent=s.fb?'Sent to HR. You can update it.':'Not sent yet.';
 $('jT').innerHTML=s.tasks.map(t=>`<option>${esc(t[0])}</option>`).join('');
 $('jL').innerHTML=s.log.length?s.log.slice().reverse().map(l=>`<div class="jr"><b>${esc(l.t)}</b>${esc(l.w)}<br><span class="note">${esc(l.d)} · waiting for mentor debrief</span></div>`).join(''):'<p class="note">No decisions logged yet.</p>';
 };
 
+let draft={c:0,f:0};
 const fillWho=()=>{$('who').innerHTML=S.succ.map((s,i)=>s.active?`<option value="${i}" ${i===cur?'selected':''}>${esc(s.name)} · ${s.id}</option>`:'').join('')};
 const show=()=>{
 $('vM').hidden=view!=='m';$('vS').hidden=view!=='s';
 $('bM').setAttribute('aria-pressed',view==='m');$('bS').setAttribute('aria-pressed',view==='s');
 $('who').hidden=view!=='s';
 $('ttl').textContent=view==='m'?'Successor KPI tracker':'My successor KPIs';
-fillWho();view==='m'?renderM():renderS();
+fillWho();if(view==='m')renderM();else{const f=S.succ[cur].fb;draft={c:f?f.c:0,f:f?f.f:0};renderS()}
 };
 const go=(v,i)=>{view=v;if(i!=null)cur=i;if(!S.succ[cur].active)cur=S.succ.findIndex(s=>s.active);show();window.scrollTo(0,0)};
 
@@ -322,12 +455,22 @@ $('bM').addEventListener('click',()=>go('m'));
 $('bS').addEventListener('click',()=>go('s'));
 $('back').addEventListener('click',()=>go('m'));
 $('who').addEventListener('change',e=>go('s',+e.target.value));
-document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go('s',+b.dataset.v)});
+document.addEventListener('click',e=>{
+const b=e.target.closest('button');if(!b)return;
+if(b.dataset.v!==undefined)go('s',+b.dataset.v);
+else if(b.dataset.k!==undefined){const i=+b.dataset.k;open=open===i?null:i;renderM();if(open!=null)$('kD').scrollIntoView({block:'nearest',behavior:'smooth'})}
+else if(b.id==='kX'){open=null;renderM()}
+else if(b.dataset.f!==undefined){flt=b.dataset.f;renderM()}
+else if(b.dataset.a){const [t,i]=b.dataset.a.split('-');const s=S.succ[+i];if(t==='st'){s.stay=today()}else s.left.exit=1;save();renderM()}
+else if(b.dataset.fc){draft.c=+b.dataset.fc;document.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+else if(b.dataset.ff){draft.f=+b.dataset.ff;document.querySelectorAll('[data-ff]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
+});
 document.addEventListener('change',e=>{const t=e.target;
 if(t.dataset.r!==undefined){S.succ[+t.dataset.r].now=+t.value;save();renderM()}
 else if(t.dataset.i!==undefined){S.succ[cur].idp[+t.dataset.i][1]=t.checked?1:0;save();renderS()}});
 $('jF').addEventListener('submit',e=>{e.preventDefault();S.succ[cur].log.push({t:$('jT').value,w:$('jW').value.trim(),d:today()});save();e.target.reset();renderS()});
-$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));save();go('m')});
+$('fF').addEventListener('submit',e=>{e.preventDefault();if(!draft.c||!draft.f){$('fS').textContent='Pick a score for both questions.';return}S.succ[cur].fb={c:draft.c,f:draft.f,n:$('fN').value.trim()};save();renderS()});
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));open=null;flt='all';save();go('m')});
 show();
 }
 </script>
