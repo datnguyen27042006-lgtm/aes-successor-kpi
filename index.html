@@ -88,7 +88,6 @@ button.k:hover{border-color:var(--moss)}
 <main class="wrap">
 
 <section id="vM">
-<h2 id="mHead"></h2>
 <style>
 .tb{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin:14px 0 4px;padding:8px;background:var(--sand);border-radius:16px;position:sticky;top:0;z-index:4}
 .tb .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tb .grp[hidden]{display:none}
@@ -501,7 +500,6 @@ const renderTop3S=s=>{const R=ranking();const r=R.findIndex(x=>x[0].id===s.id)+1
 const renderM=()=>{
 const c=calc(),K=KD(c);
 const gap=S.pos.length-c.cov;
-$('mHead').textContent=gap?`Coverage is ${pct(c.cov,S.pos.length)}%; ${gap} critical role${gap>1?'s have':' has'} no successor`:'Every critical role has a successor';
 renderTop();
 document.querySelectorAll('[data-tab]').forEach(d=>d.hidden=d.dataset.tab!==tab);document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));$('perG').hidden=tab!=='ov';
 $('mK').innerHTML=K.map(card).join('');
