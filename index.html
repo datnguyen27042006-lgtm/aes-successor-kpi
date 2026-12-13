@@ -167,7 +167,7 @@ form input,form textarea,form select{border:1.5px solid var(--line);background:v
 
 <script>
 {
-const KEY='aes-succ-kpi-v1';
+const KEY='aes-succ-kpi-v2';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -175,7 +175,7 @@ const RL=['3+ years','1–2 years','Ready now'];
 const LAD=['Observe','Recommend','Decide & report'];
 const COMP=['Safety first','Decision-making','Collaboration','Communication','Technical expertise','Driving results'];
 const S0={
-pos:['Operations Manager','Maintenance Manager','Commercial & PPA Manager','C&I / DCS Lead','Finance Controller'],
+pos:['Operations Manager','Maintenance Manager','Commercial & PPA Manager','C&I / DCS Lead','Finance Controller','Safety & Environment Manager','Shift Charge Engineer','Chemistry & Water Lead','IT/OT Cybersecurity Lead'],
 succ:[
 {id:'S-01',name:'Trần Minh Khoa',pos:0,mentor:'Plant Manager (PCN)',prev:0,now:1,risk:'Low',stay:'2026-09-14',active:true,
 comp:[4.5,3.4,4.1,3.8,4.2,3.9],
@@ -202,7 +202,37 @@ know:[['Lender and bondholder reporting','PCN',1],['BOT project finance model','
 idp:[['Group reporting course',1],['Shadow lender meeting',1],['Reward roadmap explained: acting allowance',1],['Lead budget cycle with mentor',0]],
 log:[]},
 {id:'S-05',name:'Võ Đức Thành',pos:2,mentor:'Commercial Director (PCN)',prev:1,now:1,risk:'High',stay:'2026-03-01',active:false,
-comp:[3.9,3.6,3.8,4.0,3.7,3.8],tasks:[['Draft PPA invoice dispute reply',2,1,1]],know:[['PPA commercial terms with EVN','PCN',0]],idp:[['Left the company (voluntary) in Q3',1]],log:[]}],
+comp:[3.9,3.6,3.8,4.0,3.7,3.8],tasks:[['Draft PPA invoice dispute reply',2,1,1]],know:[['PPA commercial terms with EVN','PCN',0]],idp:[['Left the company (voluntary) in Q3',1]],log:[]},
+{id:'S-06',name:'Đỗ Thanh Tùng',pos:2,mentor:'Commercial Director (PCN)',prev:0,now:0,risk:'Medium',stay:'2026-11-05',active:true,
+comp:[4.0,3.2,3.9,4.1,3.6,3.7],
+tasks:[['Draft PPA invoice dispute reply',1,0,1],['Prepare monthly EVN energy statement',2,1,0],['Join tariff review with EVN',0,0,1]],
+know:[['PPA commercial terms with EVN','PCN',0],['Capacity and energy payment calculation','PCN',0]],
+idp:[['Newly named successor after S-05 left',1],['PPA training with Group legal',0],['Reward roadmap explained: acting allowance',0],['Shadow EVN monthly meeting',1]],
+log:[]},
+{id:'S-07',name:'Bùi Ngọc Anh',pos:5,mentor:'HSE Director',prev:1,now:2,risk:'Low',stay:'2026-08-20',active:true,
+comp:[4.9,4.3,4.5,4.4,4.1,4.2],
+tasks:[['Approve permit-to-work for non-critical jobs',2,1,1],['Lead incident investigation (non-fatal)',2,1,1],['Report to provincial environment office',2,1,0],['Run annual emergency drill',2,1,1]],
+know:[['Environmental monitoring and reporting','PCN',1],['ISO 45001 audit preparation','PCN',1]],
+idp:[['Lead site-wide safety stand-down',1],['ISO 45001 lead auditor course',1],['1:1 package and career conversation before handover',1],['Milestone bonus check: first solo audit',1]],
+log:[{t:'Run annual emergency drill',w:'Moved drill to night shift to test the weakest crew coverage.',d:'2026-11-28'}]},
+{id:'S-08',name:'Hoàng Văn Nam',pos:6,mentor:'Operations Manager (acting)',prev:0,now:1,risk:'High',stay:'2025-11-18',active:true,
+comp:[4.3,3.5,3.6,3.3,4.2,3.8],
+tasks:[['Start-up of one unit after trip',1,0,1],['Load change on EVN request',2,1,0],['Isolate equipment for maintenance',2,1,1],['Lead shift handover meeting',2,1,0]],
+know:[['Unit start-up and shutdown sequence','TCN',1],['Emergency operating procedures','TCN',0]],
+idp:[['Simulator refresher: unit trip',1],['Acting shift charge 4 weeks',0],['Reward roadmap explained: promotion criteria',0],['Stay interview (overdue)',0]],
+log:[]},
+{id:'S-09',name:'Đặng Mai Linh',pos:7,mentor:'Technical Specialist (TCN)',prev:1,now:1,risk:'Medium',stay:'2026-05-12',active:true,
+comp:[4.4,3.7,4.0,3.9,4.3,3.9],
+tasks:[['Adjust boiler water dosing',2,1,0],['Approve lab result release',2,1,0],['Respond to condenser leak alarm',1,0,1]],
+know:[['Boiler water chemistry control','TCN',1],['Flue gas desulphurisation chemistry','TCN',0]],
+idp:[['Co-lead APEX chemical cost project',1],['FGD vendor training',0],['Reward roadmap explained: salary progression',1]],
+log:[]},
+{id:'S-10',name:'Ngô Gia Huy',pos:0,mentor:'Plant Manager (PCN)',prev:0,now:0,risk:'Low',stay:'2026-10-21',active:true,
+comp:[4.2,3.1,3.8,3.6,4.0,3.5],
+tasks:[['Approve shift roster changes',1,0,0],['Defer non-critical maintenance',0,0,0],['Lead non-safety incident review',1,0,0]],
+know:[['Outage planning','PCN',0]],
+idp:[['Second successor for Operations Manager',1],['Cross-department rotation: maintenance',0],['Business English for Group calls',0]],
+log:[]}],
 grd:{safety:[0,0,1,0,0,0],avail:[91.2,92.0,90.4,91.8,92.6,92.3],heat:[9420,9405,9460,9398,9380,9372],m:['Jul','Aug','Sep','Oct','Nov','Dec'],tAvail:90,tHeat:9450}
 };
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
@@ -248,7 +278,7 @@ $('gR').innerHTML=[
 ['Heat rate kJ/kWh',g.heat[L].toLocaleString('en-US'),'Target ≤ '+g.tHeat.toLocaleString('en-US')+' · lower is better',g.heat.map((v,i)=>`<i class="${i===L?'lt':''}" style="height:${(v-mn)/(mx-mn)*100}%"></i>`)]
 ].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><div class="spark" aria-hidden="true">${r[3].join('')}</div></div>`).join('');
 const A=act();
-$('pL').innerHTML=S.pos.map((p,i)=>{const s=A.find(x=>x.pos===i);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(p)}</span>${s?`<span class="st ok">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`:'<span class="st risk">No successor</span>'}</div>`}).join('');
+$('pL').innerHTML=S.pos.map((p,i)=>{const ss=A.filter(x=>x.pos===i);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap"><span>${esc(p)}</span><span style="display:flex;gap:4px;flex-wrap:wrap">${ss.length?ss.map(s=>`<span class="st ${s.now===2?'ok':'mid'}">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`).join(''):'<span class="st risk">No successor</span>'}</span></div>`}).join('');
 };
 
 const renderS=()=>{
