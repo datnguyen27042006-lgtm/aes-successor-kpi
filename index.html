@@ -151,6 +151,20 @@ select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px
 </div>
 
 <style>
+.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.slc h3 span{font-family:"DM Sans",sans-serif;font-weight:400;font-size:14px;color:var(--mut)}
+.cand{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 10px;padding:10px 0;border-top:1px solid var(--line);align-items:start}
+.cand b{font-size:15px}
+.cand ul{list-style:none;padding:0;margin:4px 0 0;font-size:13px;display:grid;gap:2px}
+.cand li.y::before{content:"✓ ";color:var(--moss);font-weight:700}
+.cand li.n::before{content:"✗ ";color:var(--ember);font-weight:700}
+.cand li.n{color:var(--mut)}
+.fr{font-size:12px;font-weight:700;background:var(--amber);color:var(--forest);border-radius:999px;padding:1px 8px;margin-left:6px}
+@media(max-width:860px){.sl{grid-template-columns:minmax(0,1fr)}}
+</style>
+<div class="sl" id="slate"></div>
+<p class="note">Entry criteria for a PCN/TCN succession list, from the HR interview: two years at Meets expectations or above, core competencies at Advanced or Expert (score ≥ 4.0 here), and high potential in the talent review. Several candidates per role keep a choice and a backup if one leaves; the expat mentors the slate as a monthly cohort and gives 1:1 time to the front-runner.</p>
+<style>
 .gch{display:grid;gap:14px;margin-top:12px}
 .gc h4{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .gc h4 span{font-weight:400;font-size:13px;color:var(--mut)}
@@ -212,6 +226,7 @@ form input,form textarea,form select{border:1.5px solid var(--line);background:v
 <div><h3>My readiness</h3><p style="margin:4px 0 0;color:var(--sage);font-size:15px" id="sRole"></p></div>
 <div class="steps" id="sSteps"></div>
 <p style="margin:0;font-size:14px;color:var(--sage)" id="sNext"></p>
+<div id="sCrit" style="font-size:14px;color:var(--sage);display:grid;gap:2px"></div>
 <div><h3 style="font-size:15px;margin-bottom:8px">Six core competencies · mentor and peer score /5</h3><div class="cp" id="sComp"></div></div>
 </div>
 <div class="kg two" id="sK"></div>
@@ -246,7 +261,7 @@ form input,form textarea,form select{border:1.5px solid var(--line);background:v
 
 <script>
 {
-const KEY='aes-succ-kpi-v3';
+const KEY='aes-succ-kpi-v4';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
@@ -254,67 +269,94 @@ const RL=['3+ years','1–2 years','Ready now'];
 const LAD=['Observe','Recommend','Decide & report'];
 const COMP=['Safety first','Decision-making','Collaboration','Communication','Technical expertise','Driving results'];
 const OWN={dh:'Dept Heads',me:'Mentors',hr:'HR',op:'Operations'};
-const PCN='Plant Director (PCN)',TCN='Technical Specialist (TCN)';
+const PCN='PCN mentor',TCN='TCN mentor';
 const S0={
 pos:[
-{n:'Operations Manager',a:[['Outage planning',PCN,'S-01',1],['Group reporting and governance',PCN,'S-01',1],['EVN dispatch and load changes',PCN,'S-01',0]]},
-{n:'Maintenance Manager',a:[['Boiler tube failure analysis',TCN,'S-02',1],['Turbine vibration diagnostics',TCN,'S-02',1],['Reliability-centred maintenance',TCN,'S-02',0]]},
-{n:'Commercial & PPA Manager',a:[['PPA commercial terms with EVN',PCN,'S-06',0],['Capacity and energy payment calculation','Commercial Manager (HCN)','S-06',0]]},
-{n:'C&I / DCS Lead',a:[['DCS control logic changes',TCN,'S-03',0],['Protection relay settings','Senior C&I engineer (HCN)','S-03',0]]},
-{n:'Finance Controller',a:[['Lender and bondholder reporting',PCN,'S-04',1],['BOT project finance model','Finance Director (HCN)','S-04',0]]},
-{n:'Safety & Environment Manager',a:[['Environmental monitoring and reporting','HSE Manager (HCN)','S-07',1],['ISO 45001 audit preparation','HSE Manager (HCN)','S-07',1]]},
-{n:'Shift Charge Engineer',a:[['Unit start-up and shutdown sequence',TCN,'S-08',1],['Emergency operating procedures','Head of Operations (HCN)','S-08',0]]},
-{n:'Chemistry & Water Lead',a:[['Boiler water chemistry control','Chemistry Lead (HCN)','S-09',1],['FGD chemistry',TCN,'S-09',0]]},
-{n:'IT/OT Cybersecurity Lead',a:[['OT network segmentation','IT/OT Lead (HCN)','',0],['Control-system incident response','IT/OT Lead (HCN)','',0]]}],
+{n:'Senior leadership role',held:'PCN',a:[['Group reporting and governance','PCN','S-01',1],['Lender and shareholder relations','PCN','S-11',1],['2040 transfer strategy','PCN','S-01',0]]},
+{n:'Specialist manager role',held:'TCN',a:[['Specialist review methods','TCN','S-13',1],['Group expert network and standards','TCN','S-14',0]]},
+{n:'Operations Manager',held:'HCN',a:[['Outage planning','Operations Manager (HCN)','S-10',0],['EVN dispatch and load changes','Operations Manager (HCN)','S-10',0]]},
+{n:'Maintenance Manager',held:'HCN',a:[['Boiler tube failure analysis','Maintenance Manager (HCN)','S-02',1],['Turbine vibration diagnostics','Maintenance Manager (HCN)','S-02',1],['Reliability-centred maintenance','Maintenance Manager (HCN)','S-02',0]]},
+{n:'Commercial & PPA Manager',held:'HCN',a:[['PPA commercial terms with EVN','Commercial & PPA Manager (HCN)','S-06',0],['Capacity and energy payment calculation','Commercial & PPA Manager (HCN)','S-06',0]]},
+{n:'C&I / DCS Lead',held:'HCN',a:[['DCS control logic changes','C&I Lead (HCN)','S-03',0],['Protection relay settings','Senior C&I engineer (HCN)','S-03',0]]},
+{n:'Finance Controller',held:'HCN',a:[['Lender reporting pack','Finance Controller (HCN)','S-04',1],['BOT project finance model','Finance Controller (HCN)','S-04',0]]},
+{n:'Safety & Environment Manager',held:'HCN',a:[['Environmental monitoring and reporting','Former HSE Manager (HCN)','S-07',1],['ISO 45001 audit preparation','Former HSE Manager (HCN)','S-07',1]]},
+{n:'Shift Charge Engineer',held:'HCN',a:[['Unit start-up and shutdown sequence','Shift Charge Engineer (HCN)','S-08',1],['Emergency operating procedures','Shift Charge Engineer (HCN)','S-08',0]]},
+{n:'Chemistry & Water Lead',held:'HCN',a:[['Boiler water chemistry control','Chemistry Lead (HCN)','S-09',1],['FGD chemistry','Chemistry Lead (HCN)','S-09',0]]},
+{n:'IT/OT Cybersecurity Lead',held:'HCN',a:[['OT network segmentation','IT/OT Lead (HCN)','',0],['Control-system incident response','IT/OT Lead (HCN)','',0]]}],
 succ:[
-{id:'S-01',name:'Trần Minh Khoa',pos:0,mentor:PCN,prev:0,now:1,stay:'2026-09-14',fl:[],active:true,
+{id:'S-01',name:'Trần Minh Khoa',pos:0,mentor:PCN,prev:0,now:1,stay:'2026-09-14',fl:[],p2:1,hp:1,active:true,
 comp:[4.5,3.4,4.1,3.8,4.2,3.9],
-tasks:[['Approve shift roster changes',2,1,0],['Approve contractor spend within budget line',2,1,0],['Respond to EVN dispatch request',1,0,1],['Chair outage readiness review',1,0,0],['Lead monthly Group performance call',0,0,0]],
-idp:[['Co-lead APEX project (cost reduction)',1],['Cross-department rotation: planning',1],['Business English for Group calls',0],['Reward roadmap explained: acting allowance',1],['1:1 package and career conversation before handover',0],['Milestone bonus check: first solo outage review',0]],
+tasks:[['Lead monthly Group performance call',1,0,0],['Approve contractor spend within budget line',2,1,0],['Respond to EVN dispatch request',1,0,1],['Chair cross-department budget review',2,1,0],['Answer shareholder board query',0,0,0]],
+idp:[['Co-lead APEX project (cost reduction)',1],['Cross-department rotation: finance',1],['Business English for Group calls',0],['Reward roadmap explained: acting allowance',1],['1:1 package and career conversation before handover',0],['Milestone bonus check: first solo Group call',0]],
 fb:{c:4,f:3,n:'Clear on acting allowance; would like a promotion timeline.'},
 log:[{t:'Approve contractor spend within budget line',w:'Approved 3-day scaffolding extension; delay would push the outage schedule.',d:'2026-11-20'}]},
-{id:'S-02',name:'Lê Thu Hà',pos:1,mentor:TCN,prev:1,now:2,stay:'2026-04-02',fl:['pay'],active:true,
+{id:'S-11',name:'Lý Thanh Hương',pos:0,mentor:PCN,prev:0,now:1,stay:'2026-07-02',fl:['path'],p2:1,hp:1,active:true,
+comp:[4.2,4.0,4.3,4.4,4.0,4.1],
+tasks:[['Present plant results to Group leadership',1,0,0],['Lead lender quarterly call',2,1,0],['Approve cross-department budget trade-off',2,0,0]],
+idp:[['Shadow shareholder board preparation',1],['Lead lender quarterly call',1],['Reward roadmap explained: promotion criteria',0]],
+fb:{c:3,f:4,n:'Unsure which of the PCN candidates will be chosen and when.'},log:[]},
+{id:'S-12',name:'Trịnh Quang Minh',pos:0,mentor:PCN,prev:0,now:0,stay:'2026-06-15',fl:[],p2:0,hp:1,active:true,
+comp:[4.0,3.6,3.7,3.5,4.1,3.8],
+tasks:[['Chair monthly safety and performance review',1,0,1],['Answer shareholder board query',0,0,0],['Lead stakeholder visit with EVN',1,0,1]],
+idp:[['Leadership Academy module 1',1],['Rotation into commercial team',0],['Business English for Group calls',0]],
+fb:null,log:[]},
+{id:'S-13',name:'Lâm Bảo Ngọc',pos:1,mentor:TCN,prev:1,now:1,stay:'2026-09-30',fl:[],p2:1,hp:1,active:true,
+comp:[4.3,4.0,4.1,4.0,4.5,4.0],
+tasks:[['Run specialist review without TCN sign-off',2,1,0],['Set annual specialist standards',1,0,0],['Brief Group expert network',1,0,0]],
+idp:[['Co-author specialist standard with TCN',1],['Present at AES regional expert forum',0],['Reward roadmap explained: acting allowance',1]],
+fb:{c:4,f:4,n:''},log:[]},
+{id:'S-14',name:'Trương Đức Phúc',pos:1,mentor:TCN,prev:0,now:1,stay:'2025-10-30',fl:['offer'],p2:1,hp:0,active:true,
+comp:[4.1,3.8,3.5,3.4,4.6,3.9],
+tasks:[['Run specialist review without TCN sign-off',1,0,0],['Coach junior analysts',2,1,0]],
+idp:[['Communication skills course',0],['Join Group expert network calls',1]],
+fb:null,log:[]},
+{id:'S-15',name:'Mai Khánh Vy',pos:1,mentor:TCN,prev:0,now:0,stay:'2026-11-12',fl:[],p2:0,hp:1,active:true,
+comp:[3.9,3.4,4.2,4.1,3.8,3.6],
+tasks:[['Prepare specialist review pack',2,1,0],['Set annual specialist standards',0,0,0]],
+idp:[['Shadow TCN on two reviews',1],['Technical certification',0]],
+fb:null,log:[]},
+{id:'S-02',name:'Lê Thu Hà',pos:3,mentor:'Maintenance Manager (HCN)',prev:1,now:2,stay:'2026-04-02',fl:['pay'],p2:1,hp:1,active:true,
 comp:[4.8,4.2,4.0,3.7,4.6,4.3],
 tasks:[['Approve spare-part orders',2,1,0],['Set boiler inspection scope',2,1,1],['Repair or replace minor equipment',2,1,0],['Lead outage work-package review',1,0,0]],
 idp:[['Lead boiler inspection solo',1],['Mentor two junior engineers',1],['Reward roadmap explained: promotion criteria',1],['1:1 package and career conversation before handover',1],['Acting allowance agreed for outage season',0]],
-fb:{c:3,f:2,n:'Same responsibility as the TCN role, package gap not fully explained.'},log:[]},
-{id:'S-03',name:'Phạm Quốc Bảo',pos:3,mentor:'Head of Maintenance (HCN)',prev:0,now:0,stay:'2025-08-10',fl:[],active:true,
+fb:{c:3,f:2,n:'Same responsibility as the role above, package gap not fully explained.'},log:[]},
+{id:'S-03',name:'Phạm Quốc Bảo',pos:5,mentor:'C&I Lead (HCN)',prev:0,now:0,stay:'2025-08-10',fl:[],p2:1,hp:0,active:true,
 comp:[4.0,3.0,3.2,3.1,4.4,3.5],
 tasks:[['Approve DCS logic change (non-safety)',1,0,1],['Run alarm rationalisation review',1,0,0],['Approve vendor patch schedule',0,0,0],['Lead C&I shift handover',2,1,0]],
 idp:[['Vendor DCS certification',0],['Co-lead APEX digital project',1],['Reward roadmap explained: salary progression',0]],
 fb:null,log:[]},
-{id:'S-04',name:'Nguyễn Hải Yến',pos:4,mentor:'Finance Director (HCN)',prev:1,now:1,stay:'2026-10-03',fl:[],active:true,
+{id:'S-04',name:'Nguyễn Hải Yến',pos:6,mentor:'Finance Controller (HCN)',prev:1,now:1,stay:'2026-10-03',fl:[],p2:1,hp:1,active:true,
 comp:[4.1,3.9,4.4,4.2,4.0,4.1],
 tasks:[['Prepare monthly Group finance pack',2,1,0],['Answer lender reporting query',1,0,0],['Approve budget reallocation',1,0,0]],
 idp:[['Group reporting course',1],['Shadow lender meeting',1],['Reward roadmap explained: acting allowance',1],['Lead budget cycle with mentor',0]],
 fb:{c:4,f:4,n:''},log:[]},
-{id:'S-05',name:'Võ Đức Thành',pos:2,mentor:PCN,prev:1,now:1,stay:'2026-03-01',fl:['offer'],active:false,left:{d:'2026-08',type:'Voluntary',why:'Outside offer with higher base pay',exit:0},
+{id:'S-05',name:'Võ Đức Thành',pos:4,mentor:'Commercial & PPA Manager (HCN)',prev:1,now:1,stay:'2026-03-01',fl:['offer'],p2:1,hp:1,active:false,left:{d:'2026-08',type:'Voluntary',why:'Outside offer with higher base pay',exit:0},
 comp:[3.9,3.6,3.8,4.0,3.7,3.8],tasks:[['Draft PPA invoice dispute reply',2,1,1]],idp:[['Left the company in August 2026',1]],fb:null,log:[]},
-{id:'S-06',name:'Đỗ Thanh Tùng',pos:2,mentor:PCN,prev:0,now:0,stay:'2026-11-05',fl:['path'],active:true,
+{id:'S-06',name:'Đỗ Thanh Tùng',pos:4,mentor:'Commercial & PPA Manager (HCN)',prev:0,now:0,stay:'2026-11-05',fl:['path'],p2:0,hp:1,active:true,
 comp:[4.0,3.2,3.9,4.1,3.6,3.7],
 tasks:[['Draft PPA invoice dispute reply',1,0,1],['Prepare monthly EVN energy statement',2,1,0],['Join tariff review with EVN',0,0,1]],
 idp:[['Named successor after S-05 left (September)',1],['PPA training with Group legal',0],['Reward roadmap explained: acting allowance',0],['Shadow EVN monthly meeting',1]],
 fb:null,log:[]},
-{id:'S-07',name:'Bùi Ngọc Anh',pos:5,mentor:'HSE Manager (HCN)',prev:1,now:2,stay:'2026-08-20',fl:[],active:true,
+{id:'S-07',name:'Bùi Ngọc Anh',pos:7,mentor:'Former HSE Manager (HCN)',prev:1,now:2,stay:'2026-08-20',fl:[],p2:1,hp:1,active:true,
 comp:[4.9,4.3,4.5,4.4,4.1,4.2],
 tasks:[['Approve permit-to-work for non-critical jobs',2,1,1],['Lead incident investigation (non-fatal)',2,1,1],['Report to provincial environment office',2,1,0],['Run annual emergency drill',2,1,1]],
 idp:[['Took over the role in August 2026',1],['ISO 45001 lead auditor course',1],['1:1 package and career conversation before handover',1],['Milestone bonus check: first solo audit',1]],
 fb:{c:5,f:4,n:'Milestone bonus made the handover feel recognised.'},
 log:[{t:'Run annual emergency drill',w:'Moved drill to night shift to test the weakest crew coverage.',d:'2026-11-28'}]},
-{id:'S-08',name:'Hoàng Văn Nam',pos:6,mentor:'Head of Operations (HCN)',prev:0,now:1,stay:'2025-11-18',fl:['offer'],active:true,
+{id:'S-08',name:'Hoàng Văn Nam',pos:8,mentor:'Shift Charge Engineer (HCN)',prev:0,now:1,stay:'2025-11-18',fl:['offer'],p2:1,hp:1,active:true,
 comp:[4.3,3.5,3.6,3.3,4.2,3.8],
 tasks:[['Start-up of one unit after trip',1,0,1],['Load change on EVN request',2,1,0],['Isolate equipment for maintenance',2,1,1],['Lead shift handover meeting',2,0,0]],
 idp:[['Simulator refresher: unit trip',1],['Acting shift charge 4 weeks',0],['Reward roadmap explained: promotion criteria',0]],
 fb:null,log:[]},
-{id:'S-09',name:'Đặng Mai Linh',pos:7,mentor:TCN,prev:1,now:1,stay:'2026-05-12',fl:['pay'],active:true,
+{id:'S-09',name:'Đặng Mai Linh',pos:9,mentor:'Chemistry Lead (HCN)',prev:1,now:1,stay:'2026-05-12',fl:['pay'],p2:1,hp:0,active:true,
 comp:[4.4,3.7,4.0,3.9,4.3,3.9],
 tasks:[['Adjust boiler water dosing',2,1,0],['Approve lab result release',2,1,0],['Respond to condenser leak alarm',1,0,1]],
 idp:[['Co-lead APEX chemical cost project',1],['FGD vendor training',0],['Reward roadmap explained: salary progression',1]],
 fb:null,log:[]},
-{id:'S-10',name:'Ngô Gia Huy',pos:0,mentor:'Head of Operations (HCN)',prev:0,now:0,stay:'2026-10-21',fl:[],active:true,
+{id:'S-10',name:'Ngô Gia Huy',pos:2,mentor:'Operations Manager (HCN)',prev:0,now:0,stay:'2026-10-21',fl:[],p2:0,hp:1,active:true,
 comp:[4.2,3.1,3.8,3.6,4.0,3.5],
 tasks:[['Approve shift roster changes',1,0,0],['Defer non-critical maintenance',0,0,0],['Lead non-safety incident review',1,0,0]],
-idp:[['Second successor for Operations Manager',1],['Cross-department rotation: maintenance',0],['Business English for Group calls',0]],
+idp:[['Named successor for Operations Manager',1],['Cross-department rotation: maintenance',0],['Business English for Group calls',0]],
 fb:null,log:[]}],
 eng:{start:24,now:22,vol:2,inv:0},
 grd:{m:['J','F','M','A','M','J','J','A','S','O','N','D'],ho:7,safety:[0,1,0,0,0,0,1,0,0,0,0,0],avail:[90.8,91.5,89.6,91.0,91.9,92.4,90.7,91.2,92.0,91.8,92.6,92.3],heat:[9460,9440,9470,9430,9420,9410,9450,9420,9400,9398,9380,9372],tAvail:90,tHeat:9450}
@@ -324,6 +366,10 @@ if(!S||!S.succ)S=JSON.parse(JSON.stringify(S0));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 let view='m',cur=0,open=null,flt='all';
 const act=()=>S.succ.filter(s=>s.active);
+const pn=p=>p.n+(p.held!=='HCN'?` (${p.held}-held)`:'');
+const adv=s=>s.comp.filter(x=>x>=4).length;
+const crit=s=>[['2 years ≥ Meets expectations',!!s.p2],['Core competencies at Advanced+',adv(s)===6],['High potential in talent review',!!s.hp]];
+const elig=s=>crit(s).every(c=>c[1]);
 const indep=s=>s.tasks.filter(t=>t[1]===2&&t[2]).length;
 const myK=s=>S.pos.flatMap(p=>p.a).filter(a=>a[2]===s.id);
 const pct=(a,b)=>b?Math.round(100*a/b):0;
@@ -380,7 +426,7 @@ box.innerHTML=`<div class="det"><div><h3>${open+1} · ${k.t}</h3><span class="st
 
 const actions=c=>{
 const L=[],A=c.A;
-S.pos.forEach((p,i)=>{if(!A.some(s=>s.pos===i))L.push({o:'dh',hi:1,t:`Name a successor for ${p.n}`,d:'No one in the pool; KPI 1 stays below 100% until filled.'})});
+S.pos.forEach((p,i)=>{if(!A.some(s=>s.pos===i))L.push({o:'dh',hi:1,t:`Name a successor for ${pn(p)}`,d:'No one in the pool; KPI 1 stays below 100% until filled.'})});
 const nb=S.pos.flatMap(p=>p.a.filter(a=>!a[2]).map(a=>a[0]));
 if(nb.length)L.push({o:'me',hi:1,t:`Assign a local backup to ${nb.length} knowledge area${nb.length>1?'s':''}`,d:nb.join(', ')});
 S.succ.filter(s=>!s.active&&!s.left.exit).forEach(s=>L.push({o:'hr',hi:1,t:`Analyse exit interview: ${s.name} (${s.id})`,d:`${s.left.type}, ${mon(s.left.d+'-01')}: ${s.left.why}`,b:`ex-${S.succ.indexOf(s)}`,bl:'Mark done'}));
@@ -401,7 +447,8 @@ renderDetail(c);
 const L=actions(c).filter(a=>flt==='all'||a.o===flt);
 $('aN').textContent=`${L.length} item${L.length===1?'':'s'}${flt==='all'?'':' for '+OWN[flt]}`;
 $('aL').innerHTML=L.length?L.map(a=>`<div class="ai${a.hi?' hi':''}"><span><b>${esc(a.t)}<span class="own">${OWN[a.o]}</span></b><small>${esc(a.d)}</small></span>${a.b?`<button type="button" class="btn sm" data-a="${a.b}">${a.bl}</button>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>';
-$('mT').tBodies[0].innerHTML=S.succ.map((s,i)=>{const r=risk(s);return `<tr${s.active?'':' style="opacity:.6"'}><td><b>${esc(s.name)}</b><br><span class="note" style="margin:0">${s.id} · mentor: ${esc(s.mentor)}</span></td><td>${esc(S.pos[s.pos].n)}</td><td>${s.active?`<select class="sm" data-r="${i}" aria-label="Readiness of ${esc(s.name)}">${RL.map((x,k)=>`<option value="${k}" ${k===s.now?'selected':''}>${x}</option>`).join('')}</select><div class="rd">${[0,1,2].map(k=>`<span class="${k<=s.now?'on':''}"></span>`).join('')}</div>${s.now>s.prev?'<span class="st ok">▲ up from '+RL[s.prev]+'</span>':''}`:`<span class="st risk">Left ${mon(s.left.d+'-01')}</span>`}</td><td class="num">${s.active?indep(s)+' / '+s.tasks.length:'excluded'}</td><td class="num">${s.active?(()=>{const k=myK(s);return k.length?k.filter(a=>a[3]).length+' / '+k.length:'none assigned'})():'excluded'}</td><td>${s.active?`<span class="st ${cls(r)}">${r}</span><br><span class="note" style="margin:0">${why(s)||'no flags'}</span>`:`<span class="note" style="margin:0">${s.left.type} exit</span>`}</td><td>${s.active?`<button class="btn f" type="button" data-v="${i}">View as successor →</button>`:''}</td></tr>`}).join('');
+$('mT').tBodies[0].innerHTML=S.succ.map((s,i)=>{const r=risk(s);return `<tr${s.active?'':' style="opacity:.6"'}><td><b>${esc(s.name)}</b><br><span class="note" style="margin:0">${s.id} · mentor: ${esc(s.mentor)}</span></td><td>${esc(pn(S.pos[s.pos]))}</td><td>${s.active?`<select class="sm" data-r="${i}" aria-label="Readiness of ${esc(s.name)}">${RL.map((x,k)=>`<option value="${k}" ${k===s.now?'selected':''}>${x}</option>`).join('')}</select><div class="rd">${[0,1,2].map(k=>`<span class="${k<=s.now?'on':''}"></span>`).join('')}</div>${s.now>s.prev?'<span class="st ok">▲ up from '+RL[s.prev]+'</span>':''}`:`<span class="st risk">Left ${mon(s.left.d+'-01')}</span>`}</td><td class="num">${s.active?indep(s)+' / '+s.tasks.length:'excluded'}</td><td class="num">${s.active?(()=>{const k=myK(s);return k.length?k.filter(a=>a[3]).length+' / '+k.length:'none assigned'})():'excluded'}</td><td>${s.active?`<span class="st ${cls(r)}">${r}</span><br><span class="note" style="margin:0">${why(s)||'no flags'}</span>`:`<span class="note" style="margin:0">${s.left.type} exit</span>`}</td><td>${s.active?`<button class="btn f" type="button" data-v="${i}">View as successor →</button>`:''}</td></tr>`}).join('');
+$('slate').innerHTML=S.pos.map((p,i)=>[p,i]).filter(([p])=>p.held!=='HCN').map(([p,i])=>{const C=act().filter(s=>s.pos===i).sort((x,y)=>y.now-x.now||elig(y)-elig(x)||indep(y)/y.tasks.length-indep(x)/x.tasks.length);return `<div class="panel slc"><h3>${p.held} succession slate <span>· ${esc(p.n)} · ${C.length} candidates · ${C.filter(elig).length} meet all entry criteria</span></h3>${C.map((s,k)=>`<div class="cand"><span><b>${esc(s.name)}</b>${k===0?'<span class="fr">Front-runner</span>':''}<br><span class="note" style="margin:0">${s.id} · ${RL[s.now]} · independent tasks ${indep(s)}/${s.tasks.length} · <span class="st ${cls(risk(s))}">${risk(s)} risk</span></span><ul>${crit(s).map(c=>`<li class="${c[1]?'y':'n'}">${c[0]}${c[0].startsWith('Core')?` (${adv(s)}/6)`:''}</li>`).join('')}</ul></span><button class="btn sm" type="button" data-v="${S.succ.indexOf(s)}">View →</button></div>`).join('')}</div>`}).join('');
 const g=S.grd,H=g.ho;
 const ch=(name,arr,fmt,lo,hi,th,good,sub)=>{const bef=arr.slice(0,H),aft=arr.slice(H),av=x=>x.reduce((a,b)=>a+b,0)/x.length;const y=v=>Math.max(4,(v-lo)/(hi-lo)*100);
 return `<div class="gc"><h4>${name}<span>${sub}</span></h4><div class="cols">${arr.map((v,i)=>`<i class="${!good(v)?'bad':i>=H?'af':''}" style="height:${y(v)}%" title="${g.m[i]}: ${fmt(v)}"></i>`).join('')}${th!=null?`<span class="th" style="bottom:${y(th)}%"></span>`:''}<span class="hm" style="left:calc(${H/12*100}% - 2px)"></span></div><div class="mx">${g.m.map(m=>`<span>${m}</span>`).join('')}</div><p class="ba">Before handover avg <b>${fmt(av(bef))}</b> · after <b>${fmt(av(aft))}</b> · Dec <b>${fmt(arr[11])}</b></p></div>`};
@@ -409,16 +456,17 @@ $('gR').innerHTML=ch('Plant availability',g.avail,v=>v.toFixed(1)+'%',87,94,g.tA
 ch('Heat rate, kJ/kWh',g.heat,v=>Math.round(v).toLocaleString('en-US'),9330,9490,g.tHeat,v=>v<=g.tHeat,'lower is better · threshold ≤ '+g.tHeat.toLocaleString('en-US')+' (placeholder)')+
 ch('Recordable safety incidents',g.safety,v=>Number.isInteger(v)?String(v):v.toFixed(2),-.25,1.2,null,v=>v===0,'target 0 every month');
 const A=act();
-$('pL').innerHTML=S.pos.map((p,i)=>{const ss=A.filter(x=>x.pos===i);const v=p.a.filter(a=>a[2]&&a[3]).length;return `<div class="pos"><span>${esc(p.n)}<br><span class="note" style="margin:0">Knowledge ${v}/${p.a.length} verified</span></span><span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${ss.length?ss.map(s=>`<span class="st ${s.now===2?'ok':'mid'}">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`).join(''):'<span class="st risk">No successor</span>'}</span></div>`}).join('');
+$('pL').innerHTML=S.pos.map((p,i)=>{const ss=A.filter(x=>x.pos===i);const v=p.a.filter(a=>a[2]&&a[3]).length;return `<div class="pos"><span>${esc(p.n)}${p.held!=='HCN'?` <span class="st mid">${p.held}-held</span>`:''}<br><span class="note" style="margin:0">Knowledge ${v}/${p.a.length} verified</span></span><span style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">${ss.length?ss.map(s=>`<span class="st ${s.now===2?'ok':'mid'}">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`).join(''):'<span class="st risk">No successor</span>'}</span></div>`}).join('');
 };
 
 const kcard=(label,val,sub,p,tag)=>`<div class="k"><span class="m"><span>${label}</span>${tag||''}</span><strong>${val}</strong>${p!=null?`<div class="bar"><i style="width:${p}%"></i></div>`:''}<small>${sub}</small></div>`;
 const renderS=()=>{
 const s=S.succ[cur],kn=myK(s),kv=kn.filter(a=>a[3]).length,r=risk(s);
 $('sHead').textContent=`My KPIs · ${s.name}`;
-$('sRole').textContent=`Successor for ${S.pos[s.pos].n} · mentor: ${s.mentor}`;
+$('sRole').textContent=`Successor for ${pn(S.pos[s.pos])} · mentor: ${s.mentor}`;
 $('sSteps').innerHTML=RL.map((x,k)=>`<div class="${k===s.now?'on':''}"><b>${x}</b>${k===s.prev&&k!==s.now?'Q1 baseline':k===s.now?'now':''}</div>`).join('');
 const gaps=COMP.filter((c,i)=>s.comp[i]<3.8);
+$('sCrit').innerHTML=S.pos[s.pos].held!=='HCN'?`<b style="color:var(--amber)">${S.pos[s.pos].held} succession list criteria</b>`+crit(s).map(c=>`<div>${c[1]?'✓':'✗'} ${c[0]}${c[0].startsWith('Core')?` (${adv(s)}/6)`:''}</div>`).join(''):'';
 $('sNext').textContent=s.now===2?'You are ready now. Keep the decision log going until handover.':`Next level needs more independent decisions${gaps.length?' and work on: '+gaps.join(', '):''}.`;
 $('sComp').innerHTML=COMP.map((c,i)=>`<div class="cr"><span>${c}</span><div class="bar"><i class="${s.comp[i]<3.8?'gap':''}" style="width:${s.comp[i]/5*100}%"></i></div><span class="num">${s.comp[i].toFixed(1)}</span></div>`).join('');
 const id=s.idp.filter(x=>x[1]).length;
