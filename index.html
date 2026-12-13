@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Successor KPI Tracker</title>
+<meta name="claude:search" content="A concept prototype of a successor KPI tracker for a power plant's localisation programme. A manager sees six KPIs across all successors (succession coverage, readiness progress, independent tasks, knowledge backup, retention and an operations guardrail), then switches with one button to the screen a single successor sees to follow their own KPIs. Forest green and cream design with sample data.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;700&family=Jost:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* COLOUR group slide palette: navy #0E1550, purple #8B5CF6, blue #4F7BF7, cyan #22C3E6, green #2BC65A, pale lavender ground */
+:root{color-scheme:light dark;--bg:light-dark(#F6F7FD,#090d26);--ink:light-dark(#0E1550,#E8EAFB);--mut:light-dark(#5b6190,#a3a9d6);--sand:light-dark(#ECEEFB,#141a40);--card:light-dark(#fff,#10163a);--line:light-dark(#dde0f4,#262d5c);--moss:light-dark(#4F7BF7,#7ea0ff);--forest:#0E1550;--ember:light-dark(#D9455B,#ff7a8c);--amber:#2BC65A;--sage:#C3C8F2;--grad:linear-gradient(90deg,#8B5CF6,#4F7BF7 40%,#22C3E6 70%,#2BC65A)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Glacial Indifference","Jost",sans-serif;font-weight:700;line-height:1.1;margin:0;text-wrap:balance}
+h2{font-size:clamp(22px,2.6vw,28px);text-transform:uppercase}h3{font-size:18px}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(4vw,16px)}
+button,input,select,textarea{font:inherit;font-size:16px;color:var(--ink)}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0!important;padding:3px 0!important;padding-inline-start:8em!important;text-align:start!important}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.top{background:var(--forest);color:#FAF7F2;padding:18px 0;border-bottom:5px solid;border-image:var(--grad) 1}
+.top .wrap{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:clamp(26px,3.4vw,38px);text-transform:uppercase}
+.top p{margin:4px 0 0;color:var(--sage);font-size:15px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.seg{display:flex;background:#1E2766;border-radius:999px;padding:4px}
+.seg button{border:0;background:transparent;color:var(--sage);border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--grad);color:#fff}
+.sw select{background:#1E2766;color:#FAF7F2;border:1.5px solid #34408a;border-radius:999px;padding:8px 14px;min-height:44px;width:auto}
+button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+.note{font-size:13px;color:var(--mut);margin:10px 0 0}
+</style>
+<header class="top"><div class="wrap">
+<div><h1 id="ttl">Successor KPI tracker</h1><p id="sub">AES Mông Dương · from workforce localisation to management localisation</p></div>
+<div class="sw"><div class="seg" role="group" aria-label="View"><button type="button" id="bM" aria-pressed="true">Manager view</button><button type="button" id="bS" aria-pressed="false">Successor view</button></div>
+<select id="who" aria-label="Successor"></select></div>
+</div></header>
+
+<style>
+main{padding:20px 0 48px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px}
+.soft{background:var(--sand);border-color:transparent}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:14px 0 18px}
+.k{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;display:grid;gap:6px;align-content:start}
+.k.hero{background:var(--forest);border-color:var(--forest);color:#FAF7F2}
+.k.hero .m,.k.hero small{color:var(--sage)}
+.k .m{font-size:13px;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.k strong{font-size:clamp(30px,3.6vw,40px);line-height:1;font-variant-numeric:tabular-nums}
+.k b{font-size:16px}
+.k small{font-size:13px;color:var(--mut)}
+.bar{height:10px;border-radius:99px;background:var(--sand);overflow:hidden}
+.k.hero .bar{background:#1E2766}
+.bar i{display:block;height:100%;border-radius:99px;background:var(--grad);transition:width .4s}
+.k.hero .bar i{background:var(--grad)}
+.st{font-size:13px;font-weight:700;border-radius:999px;padding:2px 10px;white-space:nowrap;display:inline-block}
+.ok{background:light-dark(#dcf6e4,#123a24);color:light-dark(#178a3d,#6fe39a)}
+.risk{background:light-dark(#fbe1e5,#3d1620);color:var(--ember)}
+.mid{background:light-dark(#ece4fe,#2a1f55);color:light-dark(#6d3fe0,#b79cff)}
+.tbl{border-collapse:collapse;width:100%;font-size:15px}
+.tbl th,.tbl td{border-bottom:1px solid var(--line);padding:10px 8px;text-align:left;vertical-align:middle}
+.tbl th{font-size:13px;color:var(--mut)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.btn{border-radius:999px;border:1.5px solid light-dark(var(--forest),var(--sage));background:transparent;padding:7px 14px;min-height:40px;cursor:pointer;font-weight:700;color:light-dark(var(--forest),var(--sage));white-space:nowrap}
+.btn.f{background:var(--forest);color:#FAF7F2;border-color:var(--forest)}
+.rd{display:flex;gap:3px}
+.rd span{width:22px;height:8px;border-radius:99px;background:var(--sand)}
+.rd span.on{background:var(--moss)}
+.g2{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start;margin-top:16px}
+.gr{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:10px}
+.gr div{background:var(--bg);border-radius:12px;padding:12px;border:1px solid var(--line)}
+.gr b{display:block;font-size:22px;font-variant-numeric:tabular-nums}
+.gr span{font-size:13px;color:var(--mut)}
+.spark{display:flex;align-items:end;gap:4px;height:40px;margin-top:6px}
+.spark i{flex:1;background:light-dark(#C9CEF3,#34408a);border-radius:3px 3px 0 0}
+.spark i.lt{background:var(--grad)}
+select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:6px 8px;width:auto}
+@media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}.gr{grid-template-columns:minmax(0,1fr)}}
+</style>
+<main class="wrap">
+
+<section id="vM">
+<h2 id="mHead">Succession is on track; one critical role has no successor</h2>
+<div class="kg" id="mK"></div>
+<div class="panel">
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline;margin-bottom:6px"><h3>Successor pool</h3><span class="note" style="margin:0">Readiness: Department Head review every 6 months. Open any row to see that person's own screen.</span></div>
+<div class="scroll"><table class="tbl stack" id="mT"><thead><tr><th>Successor</th><th>Critical position</th><th>Readiness</th><th class="num">Independent tasks</th><th class="num">Knowledge verified</th><th>Retention risk</th><th></th></tr></thead><tbody></tbody></table></div>
+</div>
+<div class="g2">
+<div class="panel"><h3>Operational guardrail · last 6 months</h3>
+<p class="note" style="margin-top:4px">Monthly. A dip triggers root-cause investigation, never automatic blame on the successor.</p>
+<div class="gr" id="gR"></div></div>
+<div class="panel soft"><h3>Critical positions</h3><div id="pL" style="margin-top:8px"></div></div>
+</div>
+<p class="note">Sample data for a class presentation (BUSM4187). Formulas follow the six KPIs in the HR improvement plan; targets are set after the Q1 baseline.</p>
+</section>
+
+<style>
+.me{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:16px;align-items:stretch;margin-top:14px}
+.hero2{background:var(--forest);color:#FAF7F2;border-radius:18px;padding:22px;display:grid;gap:14px;align-content:start}
+.hero2 h3{color:#7FE3A0;text-transform:uppercase}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.steps div{border-radius:12px;padding:10px;background:#1E2766;color:var(--sage);font-size:13px}
+.steps div b{display:block;font-size:16px;color:#FAF7F2}
+.steps div.on{background:var(--grad);color:#fff}
+.steps div.on b{color:#fff}
+.cp{display:grid;gap:8px}
+.cr{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr) 2.6em;gap:10px;align-items:center;font-size:14px}
+.cr .bar{background:#1E2766}.cr .bar i{background:var(--sage)}
+.cr .bar i.gap{background:#ff8a9a}
+.task{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--bg)}
+.task small{display:block;color:var(--mut);font-size:13px}
+.lad{display:flex;border:1.5px solid var(--line);border-radius:999px;overflow:hidden}
+.lad span{padding:5px 10px;font-size:13px;color:var(--mut)}
+.lad span.on{background:#8B5CF6;color:#fff;font-weight:700}
+.lad span.safe{background:var(--sand);color:var(--ember);font-weight:700}
+.ls{display:grid;gap:8px;margin-top:10px}
+.chk label{display:flex;gap:10px;align-items:center;margin:6px 0;min-height:36px;cursor:pointer}
+.chk input{width:20px;height:20px;flex:none;accent-color:#8B5CF6}
+.chk label.done span{text-decoration:line-through;color:var(--mut)}
+form label{display:block;font-size:14px;font-weight:700;margin:10px 0 4px}
+form input,form textarea,form select{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;padding:9px 11px;width:100%}
+.jr{border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.jr b{display:block;font-size:15px}
+@media(max-width:860px){.me{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.task{grid-template-columns:minmax(0,1fr)}.cr{grid-template-columns:minmax(0,1fr) 2.6em}.cr .bar{grid-column:1/-1;order:3}}
+</style>
+<section id="vS" hidden>
+<div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center"><h2 id="sHead"></h2><button class="btn" type="button" id="back">← Back to manager view</button></div>
+<div class="me">
+<div class="hero2">
+<div><h3>My readiness</h3><p style="margin:4px 0 0;color:var(--sage);font-size:15px" id="sRole"></p></div>
+<div class="steps" id="sSteps"></div>
+<p style="margin:0;font-size:14px;color:var(--sage)" id="sNext"></p>
+<div><h3 style="font-size:15px;margin-bottom:8px">Six core competencies · mentor and peer score /5</h3><div class="cp" id="sComp"></div></div>
+</div>
+<div class="kg" id="sK" style="margin:0;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr))"></div>
+</div>
+
+<div class="g2">
+<div class="panel"><h3>Decision authority ladder</h3>
+<p class="note" style="margin-top:4px">Set by your mentor each quarter. A task counts as independent at Decide &amp; report with a pass. Safety and PPA decisions keep their approval requirements.</p>
+<div class="ls" id="sTasks"></div></div>
+<div class="panel soft"><h3>My IDP and reward roadmap</h3><div class="chk" id="sIdp"></div></div>
+</div>
+
+<div class="g2">
+<div class="panel"><h3>Critical knowledge I back up</h3>
+<div class="scroll"><table class="tbl stack" id="sKn"><thead><tr><th>Knowledge area</th><th>Held by</th><th>Simulation check</th></tr></thead><tbody></tbody></table></div></div>
+<div class="panel soft"><h3>Decision log</h3>
+<form id="jF"><label for="jT">Task</label><select id="jT"></select>
+<label for="jW">What I decided and why</label><textarea id="jW" rows="2" required></textarea>
+<div style="margin-top:12px"><button class="btn f" type="submit">Log for mentor review</button></div></form>
+<div id="jL" style="margin-top:10px"></div></div>
+</div>
+</section>
+
+<div style="display:flex;justify-content:flex-end;gap:10px;margin-top:28px;flex-wrap:wrap;align-items:center"><span class="note" style="margin:0">Changes are saved in this browser only.</span><button class="btn" id="reset" type="button">Reset sample data</button></div>
+</main>
+
+<script>
+{
+const KEY='aes-succ-kpi-v1';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const today=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+const RL=['3+ years','1–2 years','Ready now'];
+const LAD=['Observe','Recommend','Decide & report'];
+const COMP=['Safety first','Decision-making','Collaboration','Communication','Technical expertise','Driving results'];
+const S0={
+pos:['Operations Manager','Maintenance Manager','Commercial & PPA Manager','C&I / DCS Lead','Finance Controller'],
+succ:[
+{id:'S-01',name:'Trần Minh Khoa',pos:0,mentor:'Plant Manager (PCN)',prev:0,now:1,risk:'Low',stay:'2026-09-14',active:true,
+comp:[4.5,3.4,4.1,3.8,4.2,3.9],
+tasks:[['Approve shift roster changes',2,1,0],['Approve contractor spend within budget line',2,1,0],['Respond to EVN dispatch request',1,0,1],['Chair outage readiness review',1,0,0],['Lead monthly Group performance call',0,0,0]],
+know:[['Group reporting and governance','PCN',1],['Outage planning',"PCN",1],['EVN dispatch and load changes','PCN',0]],
+idp:[['Co-lead APEX project (cost reduction)',1],['Cross-department rotation: planning',1],['Business English for Group calls',0],['Reward roadmap explained: acting allowance',1],['1:1 package and career conversation before handover',0],['Milestone bonus check: first solo outage review',0]],
+log:[{t:'Approve contractor spend within budget line',w:'Approved 3-day scaffolding extension; delay would push the outage schedule.',d:'2026-11-20'}]},
+{id:'S-02',name:'Lê Thu Hà',pos:1,mentor:'Technical Specialist (TCN)',prev:1,now:2,risk:'Medium',stay:'2026-04-02',active:true,
+comp:[4.8,4.2,4.0,3.7,4.6,4.3],
+tasks:[['Approve spare-part orders',2,1,0],['Set boiler inspection scope',2,1,1],['Repair or replace minor equipment',2,1,0],['Lead outage work-package review',1,0,0]],
+know:[['Boiler tube failure analysis','TCN',1],['Turbine vibration diagnostics','TCN',1],['Reliability-centred maintenance','TCN',0]],
+idp:[['Lead boiler inspection solo',1],['Mentor two junior engineers',1],['Reward roadmap explained: promotion criteria',1],['1:1 package and career conversation before handover',1],['Stay interview (overdue)',0]],
+log:[]},
+{id:'S-03',name:'Phạm Quốc Bảo',pos:3,mentor:'Technical Specialist (TCN)',prev:0,now:0,risk:'High',stay:'2025-08-10',active:true,
+comp:[4.0,3.0,3.2,3.1,4.4,3.5],
+tasks:[['Approve DCS logic change (non-safety)',1,0,1],['Run alarm rationalisation review',1,0,0],['Approve vendor patch schedule',0,0,0],['Lead C&I shift handover',2,1,0]],
+know:[['DCS control logic changes','TCN',0],['Protection relay settings','TCN',0]],
+idp:[['Vendor DCS certification',0],['Co-lead APEX digital project',1],['Reward roadmap explained: salary progression',0],['Stay interview',0]],
+log:[]},
+{id:'S-04',name:'Nguyễn Hải Yến',pos:4,mentor:'Finance Director',prev:1,now:1,risk:'Low',stay:'2026-10-03',active:true,
+comp:[4.1,3.9,4.4,4.2,4.0,4.1],
+tasks:[['Prepare monthly Group finance pack',2,1,0],['Answer lender reporting query',1,0,0],['Approve budget reallocation',1,0,0]],
+know:[['Lender and bondholder reporting','PCN',1],['BOT project finance model','PCN',0]],
+idp:[['Group reporting course',1],['Shadow lender meeting',1],['Reward roadmap explained: acting allowance',1],['Lead budget cycle with mentor',0]],
+log:[]},
+{id:'S-05',name:'Võ Đức Thành',pos:2,mentor:'Commercial Director (PCN)',prev:1,now:1,risk:'High',stay:'2026-03-01',active:false,
+comp:[3.9,3.6,3.8,4.0,3.7,3.8],tasks:[['Draft PPA invoice dispute reply',2,1,1]],know:[['PPA commercial terms with EVN','PCN',0]],idp:[['Left the company (voluntary) in Q3',1]],log:[]}],
+grd:{safety:[0,0,1,0,0,0],avail:[91.2,92.0,90.4,91.8,92.6,92.3],heat:[9420,9405,9460,9398,9380,9372],m:['Jul','Aug','Sep','Oct','Nov','Dec'],tAvail:90,tHeat:9450}
+};
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.succ)S=JSON.parse(JSON.stringify(S0));
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let view='m',cur=0;
+const act=()=>S.succ.filter(s=>s.active);
+const indep=s=>s.tasks.filter(t=>t[1]===2&&t[2]).length;
+const kv=s=>s.know.filter(k=>k[2]).length;
+const pct=(a,b)=>b?Math.round(100*a/b):0;
+const mo=d=>{if(!d)return 99;const a=new Date(d+'T00:00'),n=new Date();return (n.getFullYear()-a.getFullYear())*12+n.getMonth()-a.getMonth()};
+const cls=r=>r==='High'?'risk':r==='Medium'?'mid':'ok';
+const rd=n=>`<span class="rd" aria-label="${RL[n]}">${[0,1,2].map(i=>`<span class="${i<=n?'on':''}"></span>`).join('')}</span>`;
+
+const calc=()=>{
+const A=act();
+const cov=S.pos.filter((p,i)=>A.some(s=>s.pos===i)).length;
+const prog=A.filter(s=>s.now>s.prev).length;
+const tt=A.reduce((a,s)=>a+s.tasks.length,0),ti=A.reduce((a,s)=>a+indep(s),0);
+const kt=S.succ.reduce((a,s)=>a+s.know.length,0),kk=S.succ.reduce((a,s)=>a+kv(s),0);
+const g=S.grd,L=g.avail.length-1;
+const gOk=g.safety[L]===0&&g.avail[L]>=g.tAvail&&g.heat[L]<=g.tHeat;
+return {A,cov,prog,tt,ti,kt,kk,ret:A.length,start:S.succ.length,gOk,L};
+};
+const kcard=(h,label,val,sub,p,tag)=>`<div class="k${h?' hero':''}"><span class="m"><span>${label}</span>${tag||''}</span><strong>${val}</strong>${p!=null?`<div class="bar"><i style="width:${p}%"></i></div>`:''}<small>${sub}</small></div>`;
+
+const renderM=()=>{
+const c=calc();
+$('mHead').textContent=c.cov<S.pos.length?`Succession is moving; ${S.pos.length-c.cov} critical role${S.pos.length-c.cov>1?'s have':' has'} no successor`:'Every critical role has a successor';
+$('mK').innerHTML=[
+kcard(1,'1 · Succession coverage',pct(c.cov,S.pos.length)+'%',`${c.cov} of ${S.pos.length} critical positions have an assessed successor`,pct(c.cov,S.pos.length)),
+kcard(0,'2 · Readiness progress',pct(c.prog,c.A.length)+'%',`${c.prog} of ${c.A.length} successors moved up ≥1 level this review`,pct(c.prog,c.A.length)),
+kcard(0,'3 · Independent tasks',pct(c.ti,c.tt)+'%',`${c.ti} of ${c.tt} critical tasks done alone to standard`,pct(c.ti,c.tt)),
+kcard(0,'4 · Knowledge backup',pct(c.kk,c.kt)+'%',`${c.kk} of ${c.kt} critical knowledge areas verified · target 100%`,pct(c.kk,c.kt)),
+kcard(0,'5 · Successor retention',pct(c.ret,c.start)+'%',`${c.ret} of ${c.start} successors still with AES · ${c.A.filter(s=>mo(s.stay)>12).length} stay interview overdue`,pct(c.ret,c.start)),
+kcard(0,'6 · Operations guardrail',c.gOk?'Holding':'Check',`Safety, availability and heat rate within approved targets`,null,`<span class="st ${c.gOk?'ok':'risk'}">${c.gOk?'Within limits':'Investigate'}</span>`)
+].join('');
+$('mT').tBodies[0].innerHTML=S.succ.map((s,i)=>`<tr${s.active?'':' style="opacity:.55"'}><td><b>${esc(s.name)}</b><br><span class="note" style="margin:0">${s.id} · mentor: ${esc(s.mentor)}</span></td><td>${esc(S.pos[s.pos])}</td><td>${s.active?`<select class="sm" data-r="${i}" aria-label="Readiness of ${esc(s.name)}">${RL.map((r,k)=>`<option value="${k}" ${k===s.now?'selected':''}>${r}</option>`).join('')}</select><br>${rd(s.now)} ${s.now>s.prev?'<span class="st ok">▲ up</span>':''}`:'<span class="st risk">Left</span>'}</td><td class="num">${indep(s)} / ${s.tasks.length}</td><td class="num">${kv(s)} / ${s.know.length}</td><td><span class="st ${cls(s.risk)}">${s.risk}</span>${s.active&&mo(s.stay)>12?' <span class="st risk">Stay int. overdue</span>':''}</td><td>${s.active?`<button class="btn sm f" type="button" data-v="${i}">View as successor →</button>`:''}</td></tr>`).join('');
+const g=S.grd,L=g.avail.length-1,mx=Math.max(...g.heat),mn=Math.min(...g.heat)-30;
+$('gR').innerHTML=[
+['Safety incidents',g.safety[L],'This month · target 0',g.safety.map(v=>`<i style="height:${v?100:6}%;${v?'background:var(--ember)':''}"></i>`)],
+['Plant availability',g.avail[L].toFixed(1)+'%','Target ≥ '+g.tAvail+'%',g.avail.map((v,i)=>`<i class="${i===L?'lt':''}" style="height:${(v-85)/10*100}%"></i>`)],
+['Heat rate kJ/kWh',g.heat[L].toLocaleString('en-US'),'Target ≤ '+g.tHeat.toLocaleString('en-US')+' · lower is better',g.heat.map((v,i)=>`<i class="${i===L?'lt':''}" style="height:${(v-mn)/(mx-mn)*100}%"></i>`)]
+].map(r=>`<div><span>${r[0]}</span><b>${r[1]}</b><span>${r[2]}</span><div class="spark" aria-hidden="true">${r[3].join('')}</div></div>`).join('');
+const A=act();
+$('pL').innerHTML=S.pos.map((p,i)=>{const s=A.find(x=>x.pos===i);return `<div style="display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)"><span>${esc(p)}</span>${s?`<span class="st ok">${esc(s.name.split(' ').pop())} · ${RL[s.now]}</span>`:'<span class="st risk">No successor</span>'}</div>`}).join('');
+};
+
+const renderS=()=>{
+const s=S.succ[cur];
+$('sHead').textContent=`My KPIs · ${s.name}`;
+$('sRole').textContent=`Successor for ${S.pos[s.pos]} · mentor: ${s.mentor}`;
+$('sSteps').innerHTML=RL.map((r,k)=>`<div class="${k===s.now?'on':''}"><b>${r}</b>${k===s.prev&&k!==s.now?'last review':k===s.now?'now':''}</div>`).join('');
+const gaps=COMP.filter((c,i)=>s.comp[i]<3.8);
+$('sNext').textContent=s.now===2?'You are ready now. Keep the decision log going until handover.':`Next level needs more independent decisions${gaps.length?' and work on: '+gaps.join(', '):''}.`;
+$('sComp').innerHTML=COMP.map((c,i)=>`<div class="cr"><span>${c}</span><div class="bar"><i class="${s.comp[i]<3.8?'gap':''}" style="width:${s.comp[i]/5*100}%"></i></div><span class="num">${s.comp[i].toFixed(1)}</span></div>`).join('');
+const id=s.idp.filter(x=>x[1]).length;
+$('sK').innerHTML=[
+kcard(0,'Independent tasks',pct(indep(s),s.tasks.length)+'%',`${indep(s)} of ${s.tasks.length} critical tasks done alone`,pct(indep(s),s.tasks.length)),
+kcard(0,'Knowledge verified',pct(kv(s),s.know.length)+'%',`${kv(s)} of ${s.know.length} areas passed a simulation check`,pct(kv(s),s.know.length)),
+kcard(0,'IDP progress',pct(id,s.idp.length)+'%',`${id} of ${s.idp.length} development and reward steps done`,pct(id,s.idp.length)),
+kcard(0,'Last stay interview',esc(s.stay.slice(0,7)),mo(s.stay)>12?'Overdue: ask HR to book one':'Next one within 12 months',null,mo(s.stay)>12?'<span class="st risk">Overdue</span>':'<span class="st ok">Up to date</span>')
+].join('');
+$('sTasks').innerHTML=s.tasks.map(t=>`<div class="task"><span>${esc(t[0])}<small>${t[1]===2?(t[2]?'Independent · passed':'Decide & report · awaiting check'):'Not yet independent'}${t[3]?' · safety/PPA approval applies':''}</small></span><span class="lad">${LAD.map((l,k)=>`<span class="${k===t[1]?'on':''}">${l}</span>`).join('')}</span></div>`).join('');
+$('sIdp').innerHTML=s.idp.map((x,j)=>`<label class="${x[1]?'done':''}"><input type="checkbox" data-i="${j}" ${x[1]?'checked':''}><span>${esc(x[0])}</span></label>`).join('');
+$('sKn').tBodies[0].innerHTML=s.know.map(k=>`<tr><td>${esc(k[0])}</td><td>${esc(k[1])}</td><td><span class="st ${k[2]?'ok':'mid'}">${k[2]?'Verified':'Pending'}</span></td></tr>`).join('');
+$('jT').innerHTML=s.tasks.map(t=>`<option>${esc(t[0])}</option>`).join('');
+$('jL').innerHTML=s.log.length?s.log.slice().reverse().map(l=>`<div class="jr"><b>${esc(l.t)}</b>${esc(l.w)}<br><span class="note">${esc(l.d)} · waiting for mentor debrief</span></div>`).join(''):'<p class="note">No decisions logged yet.</p>';
+};
+
+const fillWho=()=>{$('who').innerHTML=S.succ.map((s,i)=>s.active?`<option value="${i}" ${i===cur?'selected':''}>${esc(s.name)} · ${s.id}</option>`:'').join('')};
+const show=()=>{
+$('vM').hidden=view!=='m';$('vS').hidden=view!=='s';
+$('bM').setAttribute('aria-pressed',view==='m');$('bS').setAttribute('aria-pressed',view==='s');
+$('who').hidden=view!=='s';
+$('ttl').textContent=view==='m'?'Successor KPI tracker':'My successor KPIs';
+fillWho();view==='m'?renderM():renderS();
+};
+const go=(v,i)=>{view=v;if(i!=null)cur=i;if(!S.succ[cur].active)cur=S.succ.findIndex(s=>s.active);show();window.scrollTo(0,0)};
+
+$('bM').addEventListener('click',()=>go('m'));
+$('bS').addEventListener('click',()=>go('s'));
+$('back').addEventListener('click',()=>go('m'));
+$('who').addEventListener('change',e=>go('s',+e.target.value));
+document.addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(b)go('s',+b.dataset.v)});
+document.addEventListener('change',e=>{const t=e.target;
+if(t.dataset.r!==undefined){S.succ[+t.dataset.r].now=+t.value;save();renderM()}
+else if(t.dataset.i!==undefined){S.succ[cur].idp[+t.dataset.i][1]=t.checked?1:0;save();renderS()}});
+$('jF').addEventListener('submit',e=>{e.preventDefault();S.succ[cur].log.push({t:$('jT').value,w:$('jW').value.trim(),d:today()});save();e.target.reset();renderS()});
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));save();go('m')});
+show();
+}
+</script>
+</body>
+</html>
