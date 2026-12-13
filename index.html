@@ -89,6 +89,26 @@ button.k:hover{border-color:var(--moss)}
 
 <section id="vM">
 <h2 id="mHead"></h2>
+<style>
+.tb{display:flex;flex-wrap:wrap;gap:10px 16px;justify-content:space-between;align-items:center;margin:14px 0 4px;padding:8px;background:var(--sand);border-radius:16px;position:sticky;top:0;z-index:4}
+.tb .grp{display:flex;flex-wrap:wrap;gap:4px;align-items:center}.tb .grp[hidden]{display:none}
+.tb .grp>span{font-size:13px;font-weight:700;color:var(--mut);margin:0 4px}
+.tb button{border:0;background:transparent;border-radius:999px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:700;color:var(--ink);font-size:15px}
+.tb button[aria-pressed=true]{background:var(--forest);color:#FAF7F2}
+.tb .per button[aria-pressed=true]{background:var(--amber);color:var(--forest)}
+.dl{font-size:12px;font-weight:700;color:var(--mut)}
+.dl.up{color:var(--moss)}.dl.dn{color:var(--ember)}
+.k.hero .dl{color:var(--sage)}.k.hero .dl.up{color:var(--amber)}
+.spk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;align-items:end;height:42px}
+.spk i{display:block;background:var(--moss);border-radius:4px 4px 0 0;min-height:3px}
+.spk i.bad{background:var(--ember)}
+.k.hero .spk i{background:var(--amber)}
+.spl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;font-size:11px;color:var(--mut);text-align:center}
+.k.hero .spl{color:var(--sage)}
+</style>
+<div class="tb"><div class="grp" role="group" aria-label="Section"><button type="button" data-t="ov">Overview</button><button type="button" data-t="su">Successors</button><button type="button" data-t="op">Operations</button></div>
+<div class="grp per" role="group" aria-label="Period" id="perG"><span>Period</span><button type="button" data-p="Q1">Q1</button><button type="button" data-p="Q2">Q2</button><button type="button" data-p="Q3">Q3</button><button type="button" data-p="Q4">Q4</button><button type="button" data-p="Y">Year 2026</button></div></div>
+<div data-tab="ov">
 <div class="ph" id="ph" aria-label="Programme timeline"></div>
 <p class="note" style="margin-top:6px">Programme started January 2026; we are in Month 12, the year-end review. Baseline = Q1 2026 talent review.</p>
 <div class="filt" role="group" aria-label="Who updates the data"><span>Who updates:</span><span id="flt" style="display:contents"></span></div>
@@ -146,13 +166,12 @@ button.k:hover{border-color:var(--moss)}
 @media(max-width:860px){.g2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:480px){.ai{grid-template-columns:minmax(0,1fr)}}
 </style>
-<div class="g2">
+<div style="margin-top:16px">
 <div class="panel"><div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline"><h3>Needs action this week</h3><span class="note" style="margin:0" id="aN"></span></div><div class="act" id="aL"></div></div>
-<div class="panel soft"><h3>How retention risk is rated</h3>
-<ul class="crit"><li><span class="st risk">High</span> stay interview older than 12 months, or a known outside offer</li><li><span class="st mid">Medium</span> concern raised about pay or career path at the last stay interview</li><li><span class="st ok">Low</span> none of the above</li></ul>
-<p class="note">Rated by HR after each stay interview. A risk to watch, not a finding that staff are unhappy: HR said earlier fairness concerns have largely eased.</p></div>
+
 </div>
 
+</div><div data-tab="su" hidden>
 <style>
 .tbl{border-collapse:collapse;width:100%;font-size:15px}
 #mT{min-width:920px}#mT td:first-child{min-width:190px}#mT select{min-width:120px}
@@ -183,8 +202,13 @@ select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px
 .fr{font-size:12px;font-weight:700;background:var(--amber);color:var(--forest);border-radius:999px;padding:1px 8px;margin-left:6px}
 @media(max-width:860px){.sl{grid-template-columns:minmax(0,1fr)}}
 </style>
+<div class="panel soft" style="margin-top:16px"><h3>How retention risk is rated</h3>
+<ul class="crit"><li><span class="st risk">High</span> stay interview older than 12 months, or a known outside offer</li><li><span class="st mid">Medium</span> concern raised about pay or career path at the last stay interview</li><li><span class="st ok">Low</span> none of the above</li></ul>
+<p class="note">Rated by HR after each stay interview. A risk to watch, not a finding that staff are unhappy: HR said earlier fairness concerns have largely eased.</p></div>
 <div class="sl" id="slate"></div>
 <p class="note">Entry criteria for a PCN/TCN succession list, from the HR interview: two years at Meets expectations or above, core competencies at Advanced or Expert (score ≥ 4.0 here), and high potential in the talent review. Several candidates per role keep a choice and a backup if one leaves; the expat mentors the slate as a monthly cohort and gives 1:1 time to the front-runner.</p>
+<div class="panel soft" style="margin-top:16px"><h3>Critical positions</h3><div id="pL" style="margin-top:8px"></div></div>
+</div><div data-tab="op" hidden>
 <style>
 .gch{display:grid;gap:14px;margin-top:12px}
 .gc h4{margin:0;font-size:15px;display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
@@ -200,11 +224,11 @@ select.sm{border:1.5px solid var(--line);background:var(--bg);border-radius:10px
 .ba b{color:var(--ink)}
 .pos{display:flex;justify-content:space-between;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
 </style>
-<div class="g2">
+<div style="margin-top:16px">
 <div class="panel"><h3>Operational guardrail · 2026</h3>
 <p class="note" style="margin-top:4px"><span style="color:var(--amber);font-weight:700">┆</span> handover of Safety &amp; Environment Manager to S-07 (August). Grey = before, green = after. Dashed red = threshold. Thresholds are placeholders until AES-approved targets are entered.</p>
 <div class="gch" id="gR"></div></div>
-<div class="panel soft"><h3>Critical positions</h3><div id="pL" style="margin-top:8px"></div></div>
+</div>
 </div>
 </section>
 
@@ -386,7 +410,7 @@ grd:{m:['J','F','M','A','M','J','J','A','S','O','N','D'],ho:7,safety:[0,1,0,0,0,
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!S.succ)S=JSON.parse(JSON.stringify(S0));
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-let view='m',cur=0,open=null,flt='all';
+let view='m',cur=0,open=null,flt='all',tab='ov',per='Q4';
 const act=()=>S.succ.filter(s=>s.active);
 const pn=p=>p.n+(p.held!=='HCN'?` (${p.held}-held)`:'');
 const adv=s=>s.comp.filter(x=>x>=4).length;
@@ -413,11 +437,11 @@ const gOk=g.safety[L]===0&&g.avail[L]>=g.tAvail&&g.heat[L]<=g.tHeat;
 return {A,cov,prog,tt,ti,kt:ka.length,kk,ret:A.length,start:S.succ.length,gOk};
 };
 const KD=c=>[
-{t:'Succession coverage',own:['hr','dh'],v:pct(c.cov,S.pos.length),n:`${c.cov} of ${S.pos.length} critical positions have an assessed successor`,base:44,mid:78,tg:100,tgT:'100% by end of 2027, set after the Q1 baseline',f:'Positions with ≥1 assessed successor ÷ all critical positions × 100',src:'Workday, succession planning records, talent review',fr:'Every 6 months',root:'No structured succession mapping for critical positions: localisation was tracked by headcount, not by who can take over each role.'},
-{t:'Readiness progress',own:['dh'],v:pct(c.prog,c.A.length),n:`${c.prog} of ${c.A.length} successors moved up ≥1 readiness level`,base:null,mid:22,tg:40,tgT:'≥ 40% move up a level each year',f:'Successors up ≥1 level ÷ successors assessed × 100',src:'Workday, performance reviews, IDPs, talent review',fr:'Every 6 months',root:'Performance reviews judged the current job only and were not linked to the IDP or to readiness for the next role.'},
-{t:'Independent tasks',own:['me'],v:pct(c.ti,c.tt),n:`${c.ti} of ${c.tt} critical tasks done alone to standard`,base:21,mid:36,tg:60,tgT:'≥ 60% within 12 months of the baseline',f:'Critical tasks done independently to standard ÷ critical tasks checked × 100',src:'Decision logs, mentor assessments, operational records',fr:'Quarterly',root:'Mentoring passed on knowledge but gave no controlled path to hand over decision authority.'},
-{t:'Knowledge backup',own:['me','dh'],v:pct(c.kk,c.kt),n:`${c.kk} of ${c.kt} critical knowledge areas have a verified local backup`,base:15,mid:30,tg:100,tgT:'100% within 6 months of finishing the knowledge map',f:'Areas with a verified HCN backup ÷ all critical knowledge areas identified × 100 (areas with no backup count as 0)',src:'Knowledge maps, training records, simulation results, mentor assessments',fr:'Quarterly',root:'Critical knowledge sits with a few people and transfer was not checked area by area.'},
-{t:'Successor retention',own:['hr'],v:pct(c.ret,c.start),n:`${c.ret} of ${c.start} successors still with AES`,base:100,mid:100,tg:100,tgT:'At or above baseline; exact target after reviewing past turnover',f:'Successors employed at period end ÷ successors at period start × 100',src:'HRIS, employee records, stay interviews, exit interviews',fr:'Quarterly, totalled yearly',root:'Succession planning, reward communication and retention were not linked, so the gap between expat and local packages was left unexplained.'},
+{t:'Succession coverage',own:['hr','dh'],v:pct(c.cov,S.pos.length),n:`${c.cov} of ${S.pos.length} critical positions have an assessed successor`,base:44,mid:78,q:[44,78,82],tg:100,tgT:'100% by end of 2027, set after the Q1 baseline',f:'Positions with ≥1 assessed successor ÷ all critical positions × 100',src:'Workday, succession planning records, talent review',fr:'Every 6 months',root:'No structured succession mapping for critical positions: localisation was tracked by headcount, not by who can take over each role.'},
+{t:'Readiness progress',own:['dh'],v:pct(c.prog,c.A.length),n:`${c.prog} of ${c.A.length} successors moved up ≥1 readiness level`,base:null,mid:22,q:[null,22,22],tg:40,tgT:'≥ 40% move up a level each year',f:'Successors up ≥1 level ÷ successors assessed × 100',src:'Workday, performance reviews, IDPs, talent review',fr:'Every 6 months',root:'Performance reviews judged the current job only and were not linked to the IDP or to readiness for the next role.'},
+{t:'Independent tasks',own:['me'],v:pct(c.ti,c.tt),n:`${c.ti} of ${c.tt} critical tasks done alone to standard`,base:21,mid:36,q:[21,30,36],tg:60,tgT:'≥ 60% within 12 months of the baseline',f:'Critical tasks done independently to standard ÷ critical tasks checked × 100',src:'Decision logs, mentor assessments, operational records',fr:'Quarterly',root:'Mentoring passed on knowledge but gave no controlled path to hand over decision authority.'},
+{t:'Knowledge backup',own:['me','dh'],v:pct(c.kk,c.kt),n:`${c.kk} of ${c.kt} critical knowledge areas have a verified local backup`,base:15,mid:30,q:[15,24,30],tg:100,tgT:'100% within 6 months of finishing the knowledge map',f:'Areas with a verified HCN backup ÷ all critical knowledge areas identified × 100 (areas with no backup count as 0)',src:'Knowledge maps, training records, simulation results, mentor assessments',fr:'Quarterly',root:'Critical knowledge sits with a few people and transfer was not checked area by area.'},
+{t:'Successor retention',own:['hr'],v:pct(c.ret,c.start),n:`${c.ret} of ${c.start} successors still with AES`,base:100,mid:100,q:[100,100,93],tg:100,tgT:'At or above baseline; exact target after reviewing past turnover',f:'Successors employed at period end ÷ successors at period start × 100',src:'HRIS, employee records, stay interviews, exit interviews',fr:'Quarterly, totalled yearly',root:'Succession planning, reward communication and retention were not linked, so the gap between expat and local packages was left unexplained.'},
 {t:'Operations guardrail',own:['op'],v:c.gOk?'Holding':'Check',n:'Safety, availability and heat rate within thresholds',base:null,mid:null,tg:null,tgT:'Stay within AES-approved limits; never trade safety for localisation speed',f:'Monthly safety, plant availability and heat rate, compared before and after each handover',src:'Plant operational reports, safety reports, maintenance records',fr:'Monthly',root:'Localisation success was measured by HCN share and training counts, not linked to business continuity.'}];
 
 const renderTop=()=>{
@@ -425,18 +449,24 @@ $('ph').innerHTML=PH.map((p,i)=>`<div class="${i<3?'done':i===3?'on':''}"><b>${p
 $('flt').innerHTML=[['all','All'],...Object.entries(OWN)].map(([k,l])=>`<button type="button" class="chip" data-f="${k}" aria-pressed="${flt===k}">${l}</button>`).join('');
 };
 
-const card=(k,i)=>{const dim=flt!=='all'&&!k.own.includes(flt);const num=typeof k.v==='number';
+const QN=['Q1','Q2','Q3','Q4'];
+const gq=qi=>{const g=S.grd;for(let m=qi*3;m<qi*3+3;m++){if(g.safety[m]>0||g.avail[m]<g.tAvail||g.heat[m]>g.tHeat)return 'Check'}return 'Holding'};
+const series=(k,i)=>i===5?[0,1,2,3].map(gq):[...k.q,k.v];
+const card=(k,i)=>{const dim=flt!=='all'&&!k.own.includes(flt);const num=i!==5;const sr=series(k,i);const qi=per==='Y'?3:+per[1]-1;const v=sr[qi];const prev=qi>0?sr[qi-1]:null;
+let sub;if(per==='Y')sub=num?(sr[0]==null?`Q2 ${sr[1]}% → Q4 ${sr[3]}% · ${sr[3]-sr[1]>=0?'+':''}${sr[3]-sr[1]} pts since first review`:`Q1 ${sr[0]}% → Q4 ${sr[3]}% · ${sr[3]-sr[0]>=0?'+':''}${sr[3]-sr[0]} pts in 2026`):`${sr.filter(x=>x==='Holding').length} of 4 quarters within limits`;else if(qi===3)sub=k.n;else sub=v==null?'Baseline set in the Q1 talent review':`${QN[qi]} 2026 review`;
+let dl='';if(per!=='Y'&&num&&prev!=null&&v!=null){const d=v-prev;dl=`<span class="dl ${d>0?'up':d<0?'dn':''}">${d>0?'▲ +'+d:d<0?'▼ '+d:'● 0'} pts vs ${QN[qi-1]}</span>`}
+const shown=num?(v==null?'—':v+'%'):(per==='Y'?sr[3]:v);
+const spark=per==='Y'?`<div class="spk">${sr.map((x,j)=>`<i title="${QN[j]}: ${num?(x==null?'—':x+'%'):x}" class="${!num&&x!=='Holding'?'bad':''}" style="height:${num?(x??0):(x==='Holding'?100:40)}%"></i>`).join('')}</div><div class="spl">${QN.map(q=>`<span>${q}</span>`).join('')}</div>`:(num?`<div class="bar"><i style="width:${v??0}%"></i></div>`:'');
+const st=num?'':`<span class="st ${shown==='Holding'?'ok':'risk'}">${shown==='Holding'?'Within limits':'Investigate'}</span>`;
 return `<button type="button" class="k${i===0?' hero':''}${dim?' dim':''}" data-k="${i}" aria-expanded="${open===i}" aria-controls="kD">
-<span class="m"><span>${i+1} · ${k.t}</span>${num?'':`<span class="st ${k.v==='Holding'?'ok':'risk'}">${k.v==='Holding'?'Within limits':'Investigate'}</span>`}</span>
-<strong>${num?k.v+'%':k.v}</strong>${num?`<div class="bar"><i style="width:${k.v}%"></i></div>`:''}<small>${k.n}</small>
-<span class="bl"><span>Baseline Q1: <i>${k.base==null?(i===5?'Within limits':'Set in Q1'):k.base+'%'}</i></span><span>Target: <i>${k.tg==null?'AES limits':k.tg+'%'}</i></span></span>
-<small>${k.own.map(o=>OWN[o]).join(' + ')} · ${k.fr.toLowerCase()} · tap for detail</small></button>`};
-
+<span class="m"><span>${i+1} · ${k.t}</span>${st}</span>
+<strong>${shown}</strong>${spark}<small>${sub}</small>${dl}
+<span class="bl"><span>Target: <i>${k.tg==null?'AES limits':k.tg+'%'}</i></span><span>${k.own.map(o=>OWN[o]).join(' + ')} · ${k.fr.toLowerCase()}</span></span></button>`};
 const renderDetail=c=>{
 const box=$('kD');if(open==null){box.hidden=true;box.innerHTML='';return}
 const k=KD(c)[open];box.hidden=false;
 const num=typeof k.v==='number';
-const trend=num?[['Q1 2026',k.base],['Jun 2026',k.mid],['Dec 2026',k.v]].map(r=>`<div class="trr"><span>${r[0]}</span><div class="bar"><i style="width:${r[1]??0}%"></i></div><span class="num">${r[1]==null?'—':r[1]+'%'}</span></div>`).join('')+`<div class="trr tg"><span>Target</span><div class="bar"><i style="width:${k.tg}%"></i></div><span class="num">${k.tg}%</span></div>`:'<p class="note">See the 2026 guardrail charts below the successor table.</p>';
+const sr=series(k,open);const trend=num?QN.map((q,j)=>[q+' 2026',sr[j]]).map(r=>`<div class="trr"><span>${r[0]}</span><div class="bar"><i style="width:${r[1]??0}%"></i></div><span class="num">${r[1]==null?'—':r[1]+'%'}</span></div>`).join('')+`<div class="trr tg"><span>Target</span><div class="bar"><i style="width:${k.tg}%"></i></div><span class="num">${k.tg}%</span></div>`:`<div class="tr">${QN.map((q,j)=>`<div class="trr"><span>${q} 2026</span><div class="bar"><i style="width:100%;background:${sr[j]==='Holding'?'var(--moss)':'var(--ember)'}"></i></div><span class="num">${sr[j]==='Holding'?'OK':'Check'}</span></div>`).join('')}</div><p class="note">Monthly charts are in the Operations tab.</p>`;
 let extra='';
 if(open===4){const e=S.eng,L=S.succ.filter(s=>!s.active);extra=`<div class="rb"><div><b>${pct(e.now,e.start)}%</b>Engineers with 3–7 years kept (${e.now}/${e.start})</div><div><b>${e.vol} / ${e.inv}</b>Engineer exits: voluntary / involuntary</div><div><b>${L.filter(s=>s.left.type==='Voluntary').length} / ${L.filter(s=>s.left.type!=='Voluntary').length}</b>Successor exits: voluntary / involuntary</div><div><b>${L.filter(s=>s.left.exit).length} of ${L.length}</b>Exit interviews analysed</div><div><b>${act().filter(over).length}</b>Stay interviews overdue</div><div><b>${(()=>{const f=act().filter(s=>s.fb);return f.length?(f.reduce((a,s)=>a+s.fb.c,0)/f.length).toFixed(1)+' / '+(f.reduce((a,s)=>a+s.fb.f,0)/f.length).toFixed(1):'—'})()}</b>Month-12 reward feedback: clarity / fairness (of 5, ${act().filter(s=>s.fb).length} replies)</div></div>`}
 box.innerHTML=`<div class="det"><div><h3>${open+1} · ${k.t}</h3><span class="st ok">Updated by ${k.own.map(o=>OWN[o]).join(' + ')}</span>
@@ -466,13 +496,14 @@ const ranking=()=>act().map(s=>[s,score(s)]).sort((a,b)=>b[1]-a[1]||b[0].now-a[0
 const podium=(meId)=>{const R=ranking();const top=R.slice(0,3);const order=[1,0,2].filter(i=>top[i]);
 return `<div class="pod">${order.map(i=>{const [s,v]=top[i];return `<div class="pc r${i+1}${s.id===meId?' me':''}"><div style="display:flex;gap:10px;align-items:center"><span class="rk">${i+1}</span><span><b>${esc(s.name)}</b><br><small class="note" style="margin:0">${s.id} · ${esc(pn(S.pos[s.pos]))}</small></span></div><div class="sc">${v}<span> / 100</span></div>${parts(s).map(p=>`<div class="mb"><span>${p[0]}</span><div class="bar"><i style="width:${p[1]}%"></i></div><span class="num">${p[1]}%</span></div>`).join('')}</div>`}).join('')}</div>`};
 const T3NOTE='<p class="note">KPI score = average of readiness (3+ years 0 · 1–2 years 50 · Ready now 100), independent tasks %, IDP progress % and knowledge verified % (when assigned). Former successors are excluded.</p>';
-const renderTop3M=()=>{$('t3M').innerHTML=`<div class="t3h"><h3>Top 3 KPI achievers</h3><span class="note" style="margin:0">Shown to managers and successors · updates as data changes</span></div>${podium()}${T3NOTE}`};
+const renderTop3M=()=>{$('t3M').innerHTML=`<div class="t3h"><h3>Top 3 KPI achievers</h3><span class="note" style="margin:0">Live ranking · Q4 2026 · shown to managers and successors</span></div>${podium()}${T3NOTE}`};
 const renderTop3S=s=>{const R=ranking();const r=R.findIndex(x=>x[0].id===s.id)+1;$('t3S').innerHTML=`<div class="t3h"><h3>Top 3 KPI achievers</h3><span class="note" style="margin:0">Across all ${R.length} successors</span></div>${podium(s.id)}<p class="myr"><b>Your rank: #${r} of ${R.length}</b> · KPI score ${score(s)} / 100${r>3?` · ${R[2][1]-score(s)} points to reach the top 3`:' · you are in the top 3'}</p>${T3NOTE}`};
 const renderM=()=>{
 const c=calc(),K=KD(c);
 const gap=S.pos.length-c.cov;
 $('mHead').textContent=gap?`Coverage is ${pct(c.cov,S.pos.length)}%; ${gap} critical role${gap>1?'s have':' has'} no successor`:'Every critical role has a successor';
 renderTop();
+document.querySelectorAll('[data-tab]').forEach(d=>d.hidden=d.dataset.tab!==tab);document.querySelectorAll('[data-t]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===tab));document.querySelectorAll('[data-p]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.p===per));$('perG').hidden=tab!=='ov';
 $('mK').innerHTML=K.map(card).join('');
 renderDetail(c);
 renderTop3M();
@@ -541,6 +572,8 @@ if(b.dataset.v!==undefined)go('s',+b.dataset.v);
 else if(b.dataset.k!==undefined){const i=+b.dataset.k;open=open===i?null:i;renderM();if(open!=null)$('kD').scrollIntoView({block:'nearest',behavior:'smooth'})}
 else if(b.id==='kX'){open=null;renderM()}
 else if(b.dataset.f!==undefined){flt=b.dataset.f;renderM()}
+else if(b.dataset.t){tab=b.dataset.t;renderM()}
+else if(b.dataset.p){per=b.dataset.p;renderM()}
 else if(b.dataset.a){const [t,i]=b.dataset.a.split('-');const s=S.succ[+i];if(t==='st'){s.stay=today()}else s.left.exit=1;save();renderM()}
 else if(b.dataset.fc){draft.c=+b.dataset.fc;document.querySelectorAll('[data-fc]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
 else if(b.dataset.ff){draft.f=+b.dataset.ff;document.querySelectorAll('[data-ff]').forEach(x=>x.setAttribute('aria-pressed',x===b))}
@@ -550,7 +583,7 @@ if(t.dataset.r!==undefined){S.succ[+t.dataset.r].now=+t.value;save();renderM()}
 else if(t.dataset.i!==undefined){S.succ[cur].idp[+t.dataset.i][1]=t.checked?1:0;save();renderS()}});
 $('jF').addEventListener('submit',e=>{e.preventDefault();S.succ[cur].log.push({t:$('jT').value,w:$('jW').value.trim(),d:today()});save();e.target.reset();renderS()});
 $('fF').addEventListener('submit',e=>{e.preventDefault();if(!draft.c||!draft.f){$('fS').textContent='Pick a score for both questions.';return}S.succ[cur].fb={c:draft.c,f:draft.f,n:$('fN').value.trim()};save();renderS()});
-$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));open=null;flt='all';save();go('m')});
+$('reset').addEventListener('click',()=>{S=JSON.parse(JSON.stringify(S0));open=null;flt='all';tab='ov';per='Q4';save();go('m')});
 show();
 }
 </script>
